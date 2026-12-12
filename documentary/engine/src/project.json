@@ -1,0 +1,14 @@
+{
+  "title": "Demo Documentary",
+  "slug": "demo",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 24,
+  "voice": null,
+  "music": null,
+  "sfxGain": 0.35,
+  "captions": true,
+  "needsStoryboard": true,
+  "needsSound": true
+}

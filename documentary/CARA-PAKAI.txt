@@ -1,0 +1,18 @@
+SKILL DOCUMENTARY (gaya Arsip Noir), cara pakai
+
+A) Sudah punya VO + naskah:
+   Lampirkan file VO (mp3/wav) + naskah (txt/md), lalu ketik:  /documentary
+   Claude langsung membuat videonya sampai MP4 jadi.
+
+B) Baru punya ide/topik:
+   Ketik:  /documentary  (boleh tambahkan niche, mis. "kasus kriminal Indonesia 80an")
+   Claude memandu: 10 ide topik > riset > durasi > naskah > daftar gambar > kirim VO & gambar > ketik "mulai".
+
+Opsi yang bisa disebut kapan saja:
+ - "format 16:9" / "format 9:16"      - "pakai caption" / "tanpa caption"
+ - "cari foto di Wikimedia"            - "musiknya lebih pelan"
+ - revisi: "0:12 stempelnya kecilkan", "1:05 petanya tahun 1945"
+
+Hasil: folder proyek baru berisi out/<judul>-vN.mp4, out/voiceover-trimmed.mp3,
+CREDITS.md (sumber foto & peta), dan catatan produksi.
+Butuh: Node 20+, Python 3 (numpy, scipy, pillow, faster-whisper), FFmpeg.

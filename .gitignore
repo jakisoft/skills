@@ -1,0 +1,21 @@
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# --- Node ---
+node_modules/
+.npm/
+*.log
+
+# --- Model weights (re-fetch with: bash kit/setup.sh --voice) ---
+kit/models/
+
+# --- os / editor noise ---
+.DS_Store
+Thumbs.db
+*.swp

@@ -1,0 +1,37 @@
+{
+  "name": "documentary-project",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Proyek video dokumenter (dibuat oleh skill documentary)",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "vo": "python tools/vo.py",
+    "align": "python tools/align.py",
+    "textures": "python tools/textures.py public",
+    "sfx": "python tools/sfx.py public/sfx",
+    "score": "python tools/score.py",
+    "prints": "python tools/prints.py",
+    "basemap": "node tools/basemap.mjs",
+    "map": "python tools/map.py",
+    "wiki": "node tools/wiki.mjs",
+    "stills": "node tools/stills.mjs",
+    "render": "node tools/render.mjs",
+    "qc": "python tools/qc.py"
+  },
+  "dependencies": {
+    "@fontsource/courier-prime": "5.3.1",
+    "@fontsource/libre-baskerville": "5.3.1",
+    "@fontsource/playfair-display": "5.3.1",
+    "@remotion/bundler": "4.0.534",
+    "@remotion/cli": "4.0.534",
+    "@remotion/renderer": "4.0.534",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.534"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.10",
+    "typescript": "5.9.2"
+  }
+}

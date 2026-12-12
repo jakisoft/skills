@@ -1,0 +1,25 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node & Python
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# Generated renders & local media
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.webm
+preview/
+ref_audit/
+*.log
+.env
+
+# Benchmark run folders (generated)
+bench/runs/

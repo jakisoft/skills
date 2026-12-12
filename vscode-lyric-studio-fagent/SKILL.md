@@ -1,0 +1,207 @@
+---
+name: vscode-lyric-studio-fagent
+description: Use when making VS Code lyric/kinetic typography videos.
+---
+
+# VS Code Lyric Studio FAgent — 3D Curved OLED Kinetic Coding Typography
+
+End-to-end production studio for creating **1080×1920 @ 120fps** 3D Curved OLED Monitor VS Code kinetic coding typography videos + anti-burik **TikTok HD 60fps** masters synced to any song, with zero *AI slop* and zero *jedag-jedug*.
+
+---
+
+## Standing Rules (read before the workflow)
+
+- **Verify the audio is the official recording before authoring anything.** Check the catalog duration and BPM against an official preview ([host-budget-and-audio.md](./references/host-budget-and-audio.md)). A fan re-upload with a different edit or speed reads to the user as "tempo dan lirik tidak sesuai" and wastes the whole render.
+- **"Lirik yang bikin rame" means the viral hook**, not the opening verse — take the chorus/bridge the trend actually uses, and keep every sung word in its delivered order.
+- **Brand diegetically, never as a sticker, and end inside the fiction.** Corner watermarks get rejected, and a plain centred `jaky.dev` closing is read as "default dan jelek". The handle belongs *inside the code* as a typing comment cameo (`// wm: @jakisoft`, `// built by jaky.dev`). The outro then ends **in the code**: terminal beat → credit block typed as comments → wide pull-out and fade. Do **not** ship an ASCII-wordmark end card — the JAKY block-art sign-off was rejected outright as "gaya penutupan ascii Jaky tersebut, yg itu jelek"; [`scripts/end_card.py`](./scripts/end_card.py) stays available only for a user who asks for a card by name. Recipe in [terminal-dive-and-branding.md](./references/terminal-dive-and-branding.md).
+- **Give the ending air — under music, never in silence.** Hold the terminal beat at least 1.2 s after the command finishes typing, and if a card ships leave it up 3 s or more (a 1.5 s flash reads as "penutup cepat banget"). But never buy that air with a silent tail: padding past the end of the track gets called out as "pas mau ke terminal audio udah ga ada, seharusnya ada". **Size the video to the music**: when the only source is a 30 s catalog preview, make the edit ~31 s and time the terminal dive into the last 2–3 s of the song so music is audible on the final frame. Options are (a) cut the clip to the preview length, (b) loop/extend the track under the outro — never (c) silence.
+- **Structure the outro in beats when the tail allows**: terminal dive → credit block typed as comments → final terminal stamp → wide pull-out and fade. A held end card is only added when the user asks for one by name ([terminal-dive-and-branding.md](./references/terminal-dive-and-branding.md)); the dive shot must still land inside the final 6 s or the gate fails.
+- **Native resolution beats frame rate.** 1080p at 30 fps (upsampled to 60) looks sharp; 720p upscaled to 1080 gets called blurry. Only drop to 720p when the render budget truly forces it, and say so.
+- **Serve each choreography revision on a fresh `PORT=`.** The browser caches the `choreography.js` module, so a restarted server on the same port can re-render the *previous* cut. Identical frames across two variants is a cache tell, not a coincidence. Restart on a new port (and keep the old server killed) after every edit to `LINES`, `CAMERA_SHOTS`, or `META`.
+- **Calibrate framing by measuring pixels, not by asking a vision model.** A vision read of a rendered frame hedges ("blurry", "possibly clipped") on bloom-heavy macro shots. Decide with numbers: load the frame and print the bounding box of non-black pixels or the leftmost ink column, and only move the camera or pad the line when the margin actually collapses.
+- **Transcribe the exact `edit.wav` the render will mux — never derive token times by arithmetic offset.** Rescuing a shift ("old timeline minus 10.2 s") accumulates error that grows toward the end of the clip and reads as "timing ketik lirik dan suara ga pas sama sekali". Re-run `medium` on the rebuilt audio and author from those numbers. `small` invents lyrics over instrumental intros; `medium` is the authoring pass.
+- **A 30 s catalog preview caps the edit at ~31 s — pull the full track instead.** `yt-dlp --flat-playlist -x --audio-format wav "scsearch10:<artist> <title>"` lists durations; the official artist channel is usually DRM-protected ("This video is DRM protected"), so pick a full-length re-upload (within a second or two of the catalog duration = correct tempo) and cut the window with a tail long enough to cover the outro. A silent outro gets called out as "pas ke terminal audio udah ga ada".
+- **Budget the render before promising a length.** 1080×1920 @30 fps renders at ~0.24 fps on this host — **≈1 minute of render per 1 second of video** (45 s clip ≈ 95 min). Pacing changes that add runtime must be stated up front, not discovered mid-render.
+- **Verify the vocal onset against the audio's own energy profile before authoring a single token time.** `python3 scripts/check_audio_head.py <project>/assets/edit.wav` prints the per-2 s level: if the first transcribed word lands inside a near-silent region the model hallucinated an intro line, and every downstream timestamp is shifted. A silent head almost always means a concat put the silence input *first* — the song goes first, the tail silence second ([host-budget-and-audio.md](./references/host-budget-and-audio.md)).
+- **Assemble by concatenation, never by overlaying a still across the timeline.** `tpad` + `overlay` over a 40 s 1080p60 timeline costs ~30 min of encoding on a 4 vCPU box; encoding the clip to 60 fps, encoding a 2 s card as its own clip, then `concat -c copy` finishes in minutes. With the outro living inside the code there is nothing to overlay at all.
+- **The terminal dive must be legible when read back.** If the captured frame shows `DEBUG CONSOLE` tabs and nothing else, the camera is framed on the tab strip — recalibrate before rendering.
+- **Pad the head of every comment and terminal line.** The camera anchors on the caret, so at the macro distances the gate allows the leftmost 1–4 glyphs fall outside the frame: a four-space `comment` token before `//`, and two–three leading spaces inside each `TERMINAL_LOGS` `prefix`, are what keep `// credits`, `warn` and `✓` readable. Widening the camera past `dist 280` to fix it trips `FLAT_CAMERA`, so the padding is the fix ([terminal-dive-and-branding.md](./references/terminal-dive-and-branding.md)).
+- **Read the closing frames of the finished MP4 before sending.** Extract the terminal beat, the credit block and the end card from the delivered file and read the line heads; a render that passed lint and QA can still ship a clipped cameo or a missing handle.
+
+---
+
+## Bundled Kit (White-Label & Portable)
+
+- **Agent Contract**: [`AGENTS.md`](./AGENTS.md) is the short operating contract; [`SPEC.md`](./SPEC.md) is the single source of truth for every threshold. Read both before the long manual.
+- **Starter Templates**: [`templates/engine.js`](./templates/engine.js), [`templates/choreography.template.js`](./templates/choreography.template.js), [`templates/index.html`](./templates/index.html), [`templates/server.mjs`](./templates/server.mjs)
+- **Executable Scripts (Zero extra npm deps for FFmpeg tools)**:
+  - [`scripts/doctor.mjs`](./scripts/doctor.mjs) — Reports Node, FFmpeg, Python, Whisper, Playwright, and optional `yt-dlp` readiness as JSON.
+  - [`scripts/scaffold.mjs`](./scripts/scaffold.mjs) — Creates a per-song folder with META, palette, progress state, and an intentionally unauthored choreography that fails closed.
+  - [`scripts/fetch_lyrics.mjs`](./scripts/fetch_lyrics.mjs) — Fetches exact official synced & plain lyrics from LRCLIB (free, no API key) so Whisper never mishears or paraphrases words.
+  - [`scripts/lint_choreography.mjs`](./scripts/lint_choreography.mjs) — Deterministic 0.1s choreography quality gate **v3.0** with rule IDs, severities, fix hints, `--json`, order-aware lyric checks, and template-clone detection (blocks karaoke `l("...")` loops, paraphrased/reordered lyrics, unrealistic `a.b.c.d` dot-chain sentences, missing comma spaces, broken indentation, missing TS control flow, 3-token compression, stretched short tokens, robotic/copy-pasted `CAMERA_SHOTS` & `IMPACT_TIMES`, monotone syntax, missing `hero` bloom, clipped `autocomplete` popups, dummy `liveReplace`, overlaps, dead gaps, flat/wandering cameras, and missing Terminal Dives).
+  - [`scripts/validate-schema.mjs`](./scripts/validate-schema.mjs) — Validates a choreography module against [`spec/choreography.schema.json`](./spec/choreography.schema.json).
+  - [`scripts/qa.mjs`](./scripts/qa.mjs) — Static structural QA plus optional headless pixel metrics (black coverage, hue buckets, luminance, bounding box).
+  - [`scripts/demo.mjs`](./scripts/demo.mjs) — Offline end-to-end proof: schema, lint, QA, and expected-report checks with no network, Whisper, or FFmpeg.
+  - [`scripts/engine-map.mjs`](./scripts/engine-map.mjs) — Prints the internal symbol map of `templates/engine.js` so agents can navigate 2.3k lines without reading them.
+  - [`scripts/extract_audio_beats.mjs`](./scripts/extract_audio_beats.mjs) — Slices song climax, detects exact BPM + beat phase, generates 120Hz `edit_envelopes.json`.
+  - [`scripts/transcribe_lyrics.py`](./scripts/transcribe_lyrics.py) — faster-whisper (`medium` default) word-level alignment with `--prompt "<official LRCLIB lyrics>"`, automatic opening-silence clamp, and `--json assets/word_timings.json`.
+  - [`scripts/check_audio_head.py`](./scripts/check_audio_head.py) — Prints the per-2 s level profile of a prepared `edit.wav` and flags a silent head or tail, so a mis-ordered concat or a hallucinated intro line is caught before authoring.
+  - [`scripts/audio_envelopes.py`](./scripts/audio_envelopes.py) — numpy/scipy alternative envelope + BPM + per-0.1s vocal map + onset peaks.
+  - [`scripts/render_120fps.mjs`](./scripts/render_120fps.mjs) — Deterministic 1080×1920 @ 120fps Playwright + FFmpeg master renderer.
+  - [`scripts/tiktok_prep.mjs`](./scripts/tiktok_prep.mjs) — 100% local TikTok HD 60fps anti-burik converter (`tmix` 2:1 shutter blend, H.264 High L4.2, Rec.709, `aq-mode=3`, FastStart).
+- **Deep Technical Manuals** (read before customizing shaders, cameras, or delivery):
+  - [Architecture, VS Code IDE Geometry & Shaders](./references/architecture-and-shaders.md)
+  - [After Effects Graph-Editor 3D Camera Choreography](./references/camera-choreography.md)
+  - [TikTok HD 60fps Anti-Burik Delivery Spec](./references/tiktok-hd-delivery.md)
+  - [Anti-AI-Slop & Anti-Jedag-Jedug Pro-Editor Doctrine](./references/anti-slop-doctrine.md)
+  - **[Production Lessons from Real Client Jobs](./references/production-lessons.md) — READ FIRST on every new song**
+  - **[Host Budget, Audio Intake & Alignment](./references/host-budget-and-audio.md) — read before planning a render on a CPU-only box, when YouTube refuses the download, or when faster-whisper will not load**
+  - **[Terminal Dive Legibility & Brand Lockup](./references/terminal-dive-and-branding.md) — read before timing the ending or stamping the handle**
+
+---
+
+## Jedag-jedug (JJ) variant
+
+Same engine, different pacing law — used for the INDUSTRY BABY (Adnan Veron jedag jedug) edit:
+- Pull the JJ remix from SoundCloud and read BPM from `extract_audio_beats`. JJ lands ~130-150 BPM, so a beat is ~0.43 s.
+- Cut the camera every **0.6-1.4 s**, not the 1.2-2.0 s ballad cadence. Generate the shots programmatically with a seeded RNG (`dist` 238-270, `|yaw|` 0.16-0.42, `fov` 40-44, an occasional `dist 520-565` breather) plus ~40 `IMPACT_TIMES` for punch. Lint still enforces gap > 0.3 s and < 2.5 s and flags copy-pasted monotony, so seed for variety instead of hand-cloning rows.
+- The Terminal Dive must sit in the **final 6 s** — a mid-video dive leaves `MISSING_TERMINAL_DIVE` red.
+- Type the copyright as diegetic `//` comment lines (`// ── copyright ──`, `// song …`, `// remix …`, `// edit …`, `// © …`) and split the block around the dive so the closing seconds still show the terminal panel.
+- When the chorus repeats, a second pass of the same words (`await i.toldYou("long ago on the road");`) satisfies the order/coverage gates without inventing unsung words.
+
+## Non-Negotiable Visual Laws
+
+1. **Pure `#000000` OLED Black & Zero Gradients**: Keep empty void strictly `#000000` (VS Code editor body flat `#030406`). Never invent muddy gray fog or neon background gradients.
+2. **Expressive Full-Color TypeScript — NEVER Karaoke String Wrappers**: Every lyric line MUST be hand-crafted as real, idiomatic TypeScript using **≥ 5 vivid token classes** (`kw`, `fn`, `obj`, `orange`, `danger`, `teal`, `strGold`, `strGreen`, `brGold`, `brViolet`), varied indentation (`2 → 4` spaces), `1–2` blank stanza dividers (`{ blank: true, tokens: [] }`), and varied `cursorColor` per line. **NEVER** wrap every line in `l("...")` or generate `LINES` with a `phrases.map(...)` loop!
+3. **Hero Bloom Luminance (`hero: 1.15–1.55`)**: Mark **8–14 emotional climax words** with `{ hero: 1.20–1.55 }` and pair `ghostText` / `autocomplete` / `liveReplace` accepts with `snapIn: true` so the OLED WebGL shader blooms on every vocal peak.
+4. **Zero AI Slop & Zero Jedag-Jedug**: Read [anti-slop-doctrine.md](./references/anti-slop-doctrine.md). Never pump zoom mechanically on every kick drum, never trap lyrics in generic translucent boxes, and never copy-paste `CAMERA_SHOTS` or `IMPACT_TIMES` from another song.
+5. **Native IDE Branding Only**: Place branding inside native chrome (Explorer root, second tab `<artist>.ts`, titlebar, breadcrumbs, terminal prompt, status bar `@BRAND`, monitor bottom chin) — **never** fake inline GitLens clutter beside code lines. **For buyer/client videos, `META.author` is the SONG TITLE — never a seller watermark.**
+6. **Code Never Enters the Terminal Panel**: Max 19 lines without scroll (12–16 lines is ideal for 35–45s); longer files rely on `scrollKeepRow: 14`. Verify the last line at wide shots and the outro.
+7. **Visual Audit Before Every Render**: Always capture a 12-frame `6×2` contact sheet across all acts, IntelliSense, Live Replace, Terminal Dive, and wide outro — inspect it visually before running the full 120fps render.
+
+---
+
+## Production Workflow
+
+### 1. Intake, Auto-Fetch Audio & Project Scaffold (Zero-Stall Rule)
+- **Stay autonomous**: Never stall waiting for an audio file, lyrics, filename, or branding when the user only mentions a song title. Ask only at the four blocking points in [SPEC.md](./SPEC.md) §6: ambiguous title/artist, clip-length conflict, contradictory Whisper words, or a subjective visual with no reference.
+- **Duration Policy**: Default to a **30–42 second** chorus/bridge when the user names only a song. Use the whole supplied clip when there is one (25–65s is normal). Hard error outside 5–90s. See [SPEC.md](./SPEC.md) §1.
+- **Auto-Fetch Audio from YouTube**: If the user does NOT provide a local `.mp3`/`.mp4` or URL, immediately download the official audio yourself:
+  ```bash
+  yt-dlp -x --audio-format wav --audio-quality 0 -o "<project>/assets/source.%(ext)s" "ytsearch1:<artist> <song> official audio"
+  ```
+- **Auto-Infer Defaults**: Choose `author` (SONG TITLE IN CAPS — never a seller watermark), `title` (`<songSlug>.ts`), `brandTab` (`<artistSlug>.ts`), `fileIcon: 'TS'`, `langLabel: 'TypeScript'`, and `fnName` (iconic lyric phrase). One folder per song.
+- **One folder per song**: run `npm run scaffold -- --song "Artist - Title" --duration 36 --out songs/<slug>` (or copy `templates/engine.js`, `templates/index.html`, `templates/server.mjs`, `templates/assets/CascadiaCode.ttf` into `<project>/assets/CascadiaCode.ttf`, plus `scripts/render_120fps.mjs` and `scripts/tiktok_prep.mjs`). The scaffold writes `progress.json` and leaves `LINES` empty on purpose; authoring is the creative step.
+
+### 2. Fetch Official Lyrics (LRCLIB) + Extract Audio, BPM & Precision Word Timings
+**ALWAYS fetch the official ground-truth lyrics first** — they define which words you are allowed to type. Then align the **cut** audio with `small` and **no** `--prompt`: on short clips the prompt makes `small` hallucinate filler (`MUELLER`) and `medium` merges words across line breaks (`lagiTiada`), while plain `small` returns clean per-word times you hand-map onto the official lines. **Confirm every alignment against the level profile first** — when a preview opens with instrumental, `small` will invent the hook over the silence (a whole repeated line typed 10 s before the vocal), so when the first transcribed word sits in a quiet region re-run with `medium` and keep the times that land on audible frames. Full reasoning in [host-budget-and-audio.md](./references/host-budget-and-audio.md).
+```bash
+node scripts/fetch_lyrics.mjs "<artist> <song>"
+node scripts/extract_audio_beats.mjs --input "<project>/assets/source.wav" --start <sec> --duration <sec> --outdir "<project>/assets"
+node scripts/fetch_lyrics.mjs "<artist> <song>" --start <sec> --duration <sec> > "<project>/assets/official_lyrics.txt"
+python3 scripts/transcribe_lyrics.py "<project>/assets/edit.wav" small --lang <iso> --json "<project>/assets/word_timings.json"
+```
+Add a smooth `0.15s` intro fade and `0.45s` outro fade on `assets/edit.wav` (`afade=t=in`, `afade=t=out`) and regenerate `assets/edit.mp3` so the clip never clicks.
+
+**NEVER translate, paraphrase, or reorder sung lyrics** — keep the **exact original language, exact sung words, and exact left-to-right vocal order** from LRCLIB (for Indonesian songs, write exact Indonesian words like `sudah.adakah("yang gantikanku")`, NEVER English!).
+
+### 3. Author `<project>/choreography.js` (Backburner-Grade Standard!)
+Read [architecture-and-shaders.md](./references/architecture-and-shaders.md) and [camera-choreography.md](./references/camera-choreography.md), then hand-author `<project>/choreography.js` modeled on [`templates/choreography.template.js`](./templates/choreography.template.js):
+
+#### A. Realistic Idiomatic TypeScript + Verbatim Left-to-Right Lyric Mapping (CRITICAL!)
+Make the file read like **real, compilable production TypeScript** while keeping **every sung word in its EXACT chronological left-to-right vocal order** — **5 to 8 tokens per line** (1 token per sung word or tight pair, NEVER compressing a 7-word sentence into 3 tokens and NEVER stretching a 1–2 char word like `i` for `> 0.65s`!):
+- **Max 1–2 dots per chain** — **NEVER** put dots on every space (`but.i.dont.wanna.feed`, `but.id.like.to.just`). Combine multi-word verbs into idiomatic **`camelCase`** (`dontWanna`, `cantBe`, `waitFor`, `illBe`, `idLike`, `everMind`) — or `snake_case` if using a Python/Rust skin!
+- **Use real TS control flow & balanced `{ }` blocks** (`const`, `let`, `if (...) {`, `else`, `while (...) {`, `await`, `return`, `&&`, `||`, `// backing vocal`) — at least **≥ 2–4 real TS constructs** across the file, with indent stepping `+2` ONLY inside `{` / `(` blocks or on leading `.method()` continuations.
+- **Prettier-clean spacing**: ALWAYS put a space after commas (`(papers, pens)`, NEVER `,pens`) and around operators (`=`, `&&`, `||`).
+
+```js
+// ❌ FORBIDDEN #1 — Karaoke Loop Slop (monotone, no real TS syntax)
+export const LINES = phrases.map(([t]) => ({ tokens: [tok('l("', 'fn', ...), tok(t, 'strGold', ...)] }));
+
+// ❌ FORBIDDEN #2 — Paraphrased / Reordered Code (DESTROYS AUDIO SYNC!)
+// BAD:  fire.refuse("monstrous fire");   <-- "fire" appears 3.5s EARLY & "refuse" is NEVER sung!
+// BAD:  i.decline("tiptoe");             <-- "decline" is NEVER sung & only 3 tokens!
+
+// ❌ FORBIDDEN #3 — Fake Dot-Chain Sentences & Broken Spacing/Indents
+// BAD:  but.i.dont.wanna.feed(           <-- 4 dots in a row (not real TS!)
+// BAD:  but.id.like.to.just("pretend");  <-- 4 dots in a row!
+// BAD:  you.cling.to(your.papers,and.pens); <-- missing space after comma!
+
+// ✅ REQUIRED — Realistic Idiomatic TypeScript + Verbatim Left-to-Right Order!
+// async function waitForYourLove() {
+//   i.dontWanna("tiptoe");
+//   butI.dontWanna("hide");
+//   butI.dontWannaFeed(
+//     this.monstrousFire);
+//   justWanna.let(this.story, "die");
+//   andIllBe("alright");
+//
+//   if (we.cantBe("friends")) {
+//     butIdLikeToJust("pretend");
+//     you.clingTo(your.papers, and.pens);
+//     waitUntil(you.like(me, "again"));
+//   }
+//   await waitFor(your.love);
+//   return love.illWaitFor(your.love);
+// }
+{
+  num: '02', indent: 2, cursorColor: '#fbbf24',
+  ghostText: { colStart: 15, text: '"fast learner");', tGhostStart: 1.92, tAccept: 2.34 },
+  tokens: [
+    tok('i', 'obj', 0.80, 1.15),
+    tok('.', 'punct', 1.15, 1.25),
+    tok('thought', 'fn', 1.45, 1.84, { hero: 0.85 }),
+    tok('(', 'brGold', 1.84, 1.92),
+    tok('was', 'orange', 1.92, 2.24),
+    tok(', ', 'punct', 2.24, 2.32),
+    tok('"fast learner"', 'strGold', 2.34, 3.40, { hero: 1.25, snapIn: true }),
+    tok(');', 'brGold', 3.40, 3.54),
+  ],
+},
+{ num: '05', blank: true, indent: 0, tokens: [] }, // Stanza breathing room!
+```
+
+#### B. Warm High-Contrast Look & Micro-UI Craft Quotas
+- **Warm High-Contrast Look (Default)**: Keep `caretFlare: true`, `statusBarBg: '#d4a017'`, `statusBarDarkText: true`, `darkFx: 0.35`, `darkDesat: 0`, `blurAmount: 1.45`, `camBold: 1.65`, and alternate `cursorColor` per line (`#fbbf24`, `#fb7185`, `#2dd4bf`, `#34d399`, `#ff4d6d`).
+- **Mandatory Micro-UI Craft (ZERO Dummy Placeholders!)**:
+  - `≥ 8` **`hero` tokens** (`hero: 1.15–1.55`, scaling up on climax) + `≥ 2` **`snapIn: true`** accepts.
+  - `≥ 2×` **Copilot `ghostText` + `[Tab]`** completing a meaningful tail phrase (`>= 4` chars, held `>= 0.35s` before `tAccept`).
+  - `≥ 4×` **per-token cyan selection highlight blocks** (`selectCol: '#2dd4bf'`, held `0.8–1.8s` so they read cleanly).
+  - `≥ 2×` **floating `tooltip`** (hover type / signature help, held `1.2–2.8s`).
+  - `≥ 1×` **`autocomplete`** 3D IntelliSense dropdown (`anchorChar <= 24`, `≥ 3` items `{ kind, color, label, sig }`), paired with a **camera pullback shot** (`dist: 345–385`, `panBiasY: -28 to -38`) during `[tOpen - 0.5, tAccept + 0.3]` so the dropdown NEVER clips off-screen!
+  - `≥ 1×` **`liveReplace`** swapping a real contrasting word (`oldText.length >= 3`, e.g. `'"fine"'` → `'"alive"'` — NEVER `'…'`) + `≥ 1×` **`squiggle` + `badge`** (Error Lens pill).
+
+#### C. Song-Synced Organic Camera & Dynamic Impacts (NO Robotic Loops!)
+- **NEVER copy-paste `CAMERA_SHOTS` or `IMPACT_TIMES` from another song**, and **NEVER generate them in a mechanical loop** with constant `|yaw|` (e.g. `-0.34 / +0.34`), constant `pitch`, constant `panBiasX`, or identical `s: 1.22` impacts!
+- **Hand-direct organic angles per phrase**: vary `dist` (`212–268`), `|yaw|` (`0.18–0.46`), `pitch` (`-0.09` to `+0.05`), `roll` (`±0.05–0.11`), and `panBiasX` (`10–26`), and build `IMPACT_TIMES` dynamically (`s: 0.95–1.20` on verse entries → `1.35–1.55` on chorus climax). Mix `1–2` wide breather flyovers (`dist: 540–580`) between stanzas, `whip` on phrase turns, and `zolly` (`fov` up to `49°`) on climax words. Shot density: 1 shot every `1.2–2.0s` (no gap `> 2.5s`, no gap `< 0.30s`).
+- **Mandatory Terminal Dive Ending (last 3–4 seconds, timed RIGHT after the final code line)**: move into `TERMINAL` with `dist: 320–330`, `panBiasY: -330`, `panBiasX: -6`, `trackX: 0.15–0.20`, and lower `META.blurAmount` to ~0.55 while `TERMINAL_LOGS` types `bun run <title>`, trigger a `0.22s` `ERROR_GLITCH_WINDOWS` hit, clear errors (`clearErrorAt`) and print `✓ done — 0 errors`, then `snapOut` wide (`dist: 690–790`). `panBiasY` around `-215 … -245` with `dist 245–268` frames only the tab strip — that is the "terminal is blurry / nothing to read" failure, not a resolution problem.
+- Keep `LINES` ≤ 19 lines without scroll, each line `<= 42` chars incl. indent, and **NEVER overlap timestamps between consecutive lines** (`line[i].tEnd <= line[i+1].tStart`).
+
+#### D. Mandatory Automated Quality Gate v3.0 (MUST PASS WITH 0 ERRORS!)
+```bash
+node scripts/validate-schema.mjs "<project>/choreography.js" --json
+node scripts/lint_choreography.mjs "<project>/choreography.js" --lyrics "<project>/assets/official_lyrics.txt" --json
+node scripts/qa.mjs --input "<project>/choreography.js" --json
+```
+Fix **every** error, one `rule` at a time, until lint and QA both exit 0. In `--json` mode each finding carries `rule`, `severity`, `message`, and `fix`. Then run `node scripts/demo.mjs` once to prove the offline pipeline still works.
+
+### 4. Live Preview & Visual QA Gate
+Start `<project>/server.mjs` (`PORT=4174`; use a free port per song folder), capture **12 frames** across all acts (intro, ghostText, squiggle+badge, tooltip, autocomplete dropdown, liveReplace before/after, hero climax, Terminal Dive, wide outro) using `?capture=1` and `window.__seek(t)`, or let `node scripts/qa.mjs --input "<project>/choreography.js" --capture` compute black coverage, hue buckets, luminance, and bounding boxes. For a human-readable grid, tile the frames: `ffmpeg -i seq_%02d.png -vf "scale=270:480,tile=6x2" preview/contact_sheet.jpg`, and inspect it directly:
+- Zero JS/WebGL console errors.
+- Rich multi-color syntax (5+ hues visible), glowing `hero` bloom, balanced caret flare, crisp native branding.
+- Zero Minimap overlap and **zero IntelliSense dropdown clipping**.
+- Pure `#000000` OLED void and last code line stays cleanly above the terminal panel at wide shots and outro.
+
+### 5. Deterministic 120fps FHD Render & Clean TikTok HD 60fps Delivery
+**On a CPU-only host read [host-budget-and-audio.md](./references/host-budget-and-audio.md) first** — a 48 s 1080p120 master is hours of software WebGL; render 720p60, upscale with lanczos, then convert. State the trade to the user instead of silently shipping soft pixels or stalling for hours.
+
+**Otherwise produce BOTH the 120fps master AND the TikTok HD 60fps delivery MP4:**
+```bash
+STUDIO_URL="http://127.0.0.1:4174/?capture=1" AUDIO_WAV="<project>/assets/edit.wav" OUTPUT_MP4="<project>/<slug>_vscode_120fps_fhd.mp4" node scripts/render_120fps.mjs
+node scripts/tiktok_prep.mjs "<project>/<slug>_vscode_120fps_fhd.mp4" "<project>/<slug>_vscode_TIKTOK_HD_60FPS.mp4"
+```
+Confirm `ffprobe` reports `1080x1920`, `120/1` (master) and `60/1` CFR + `H.264 High L4.2` + `Rec.709` + `fastStartOk: true` + `< 72 MB` (TikTok HD), then extract 2–3 decoded frames from the final MP4 for visual sign-off.
+
+## Reference clips
+
+Anything you need to study first (a short, a reel, a Tik Tok, a song) comes down through the **local jaky.dev API**, not yt-dlp — it is bot-blocked here. See the `media-reference-download` skill: `GET http://127.0.0.1:3000/v1/download/{youtube|instagram|tiktok}?url=...` with `?apikey=` from `/root/api/data/users.json`, then `curl -L` the returned `downloadUrl`. Pull 12 stills and read a contact sheet instead of watching the clip.
