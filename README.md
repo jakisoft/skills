@@ -6,6 +6,7 @@ Isi:
 
 - **11 skill animasi** dari upstream `claude-animation-skills` (Artem Novitckii, MIT)
 - **vscode-lyric-studio-fagent** (lyric / kinetic typography untuk VS Code)
+- **ai-studio-tts** (TTS Google AI Studio lewat browser Camoufox)
 - **kit/** — engine bersama yang dipakai semua skill animasi
 - **docs/** — dua gambar contoh (`skills.jpg`, `five-styles.jpg`)
 - **LICENSE** — MIT, lihat bagian Lisensi
@@ -14,6 +15,7 @@ Isi:
 
 ```
 ~/.hermes/skills/creative/<nama>  ->  /root/skills/<nama>   (symlink)
+~/.hermes/skills/media/ai-studio-tts -> /root/skills/ai-studio-tts (symlink)
 ~/.hermes/skills/kit              ->  /root/skills/kit       (symlink)
 ```
 
@@ -60,6 +62,7 @@ Lima skill terakhir rakitan sendiri: masing-masing membawa `engine/` sendiri (Re
 | Skill | Yang dibuat |
 |---|---|
 | `vscode-lyric-studio-fagent` | Video lyric / kinetic typography bertema coding VS Code (OLED melengkung 3D). |
+| `ai-studio-tts` | TTS suara natural (WAV 24 kHz mono) via Google AI Studio "Gemini Flash TTS": browser Camoufox login Google + proxy, pilih voice (`Elio`, `Fola`, ...), style preset/teks bebas, tag emosi inline (`<sigh>`, `<whispering>`). Login noVNC on-demand saat sesi habis. |
 
 ## Struktur
 

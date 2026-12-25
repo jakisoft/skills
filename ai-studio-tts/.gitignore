@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Kredensial
+.env
+.env.*
+!.env.example
+
+# Sesi login Google & artefak
+profile/
+logs/
+out/
+gagal.png
+
+# Hasil audio & teks besar
+*.wav
