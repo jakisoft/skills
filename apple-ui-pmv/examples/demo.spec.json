@@ -1,0 +1,61 @@
+{
+  "title": "Stuck",
+  "artist": "LANY",
+  "album": "soft",
+  "duration": 28.0,
+  "audio": "audio/song.mp3",
+  "audio_start": 50.0,
+  "audio_fade_in": 0.15,
+  "audio_fade_out": 1.1,
+  "cover": "photos/cover.jpg",
+  "photos": [
+    { "src": "photos/01.jpg", "pos": "50% 20%" },
+    { "src": "photos/02.jpg", "pos": "50% 20%" },
+    { "src": "photos/03.jpg", "pos": "50% 22%" },
+    { "src": "photos/04.jpg", "pos": "50% 20%" },
+    { "src": "photos/05.jpg", "pos": "50% 20%" },
+    { "src": "photos/06.jpg", "pos": "50% 22%" },
+    { "src": "photos/07.jpg", "pos": "50% 22%" },
+    { "src": "photos/08.jpg", "pos": "50% 20%" },
+    { "src": "photos/09.jpg", "pos": "50% 20%" },
+    { "src": "photos/10.jpg", "pos": "50% 22%" }
+  ],
+  "profile": {
+    "handle": "goyounjung",
+    "avatar": 1,
+    "posts": "712",
+    "followers": "8.4M",
+    "following": "142",
+    "airdrop_sender": "My iPhone",
+    "library_title": "Your Library",
+    "library_cards": [
+      "late afternoon",
+      "little moments",
+      "quiet hours",
+      "gallery walk",
+      "favorite smile",
+      "stuck on you"
+    ],
+    "story_times": ["20m", "42m", "1h", "2h"]
+  },
+  "lyrics": {
+    "scene1_prefix": "I just got this",
+    "scene1_accent": "feeling",
+    "scene2_accent": "• stay here",
+    "scene3_accent": "stuck on you",
+    "scene4_whisper": "stuck on you",
+    "scene7_caption": "still stuck on you",
+    "scene7_finale": "without you."
+  },
+  "sfx": {
+    "enabled": true,
+    "whoosh_gain": 0.24,
+    "click_gain": 0.34
+  },
+  "output": {
+    "width": 1440,
+    "height": 1080,
+    "fps": 60,
+    "crf": 16
+  }
+}

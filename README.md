@@ -62,6 +62,7 @@ Lima skill terakhir rakitan sendiri: masing-masing membawa `engine/` sendiri (Re
 | Skill | Yang dibuat |
 |---|---|
 | `vscode-lyric-studio-fagent` | Video lyric / kinetic typography bertema coding VS Code (OLED melengkung 3D). |
+| `apple-ui-pmv` | Video PMV estetis 4:3 60fps bergaya Apple-UI & Social-OS (macOS Desktop + AirDrop, Your Library, Burgundy Glass Player, White Bridge, Instagram Grid, 3D Stories Carousel, 5-Card Photo Fan), 16-bar FFT nyata + ClearSFX. |
 | `ai-studio-tts` | TTS suara natural (WAV 24 kHz mono) via Google AI Studio "Gemini Flash TTS": browser Camoufox login Google + proxy, pilih voice (`Elio`, `Fola`, ...), style preset/teks bebas, tag emosi inline (`<sigh>`, `<whispering>`). Login noVNC on-demand saat sesi habis. |
 
 ## Struktur

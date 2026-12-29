@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Apple-UI PMV Engine</title>
+<style>
+  @font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; src: url('fonts/inter-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; src: url('fonts/inter-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 700; font-style: normal; src: url('fonts/inter-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Instrument Serif'; font-weight: 400; font-style: italic; src: url('fonts/InstrumentSerif-Italic.ttf') format('truetype'); }
+  @font-face { font-family: 'Instrument Serif'; font-weight: 400; font-style: normal; src: url('fonts/InstrumentSerif-Regular.ttf') format('truetype'); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1440px; height: 1080px; overflow: hidden;
+    background: #0a0a0c;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative; width: 1440px; height: 1080px; overflow: hidden;
+    background: #0a0a0c;
+  }
+
+  .scene {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    overflow: hidden; opacity: 0; pointer-events: none;
+    will-change: transform, opacity, filter;
+  }
+
+  .serif-italic {
+    font-family: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  img.photo {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* Subtle cinematic vignette (lightweight GPU/SwiftShader friendly) */
+  #grain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 90;
+    background: radial-gradient(ellipse 88% 88% at 50% 48%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.16) 100%);
+  }
+
+  #fade-curtain {
+    position: absolute; inset: 0; background: #050202; opacity: 0;
+    pointer-events: none; z-index: 99;
+  }
+
+  /* ================= SCENE 1: macOS DESKTOP ================= */
+  #s1 {
+    background: radial-gradient(ellipse 85% 80% at 52% 45%, var(--desktop-in) 0%, var(--desktop-out) 100%);
+  }
+  .macos-menubar {
+    position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 30;
+    background: rgba(255, 255, 255, 0.56);
+    backdrop-filter: blur(22px);
+    border-bottom: 1px solid rgba(255,255,255,0.42);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; font-size: 13.5px; color: #1b1e23; font-weight: 500;
+  }
+  .macos-menu-left, .macos-menu-right { display: flex; align-items: center; gap: 18px; }
+  .macos-menu-left b { font-weight: 700; }
+
+  #s1-cam {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    transform-origin: 720px 540px;
+    perspective: 1400px;
+  }
+
+  #s1-lyric {
+    position: absolute; left: 50%; top: 150px; transform: translateX(-50%);
+    color: rgba(255,255,255,0.96); text-shadow: 0 4px 24px rgba(24,35,44,0.22);
+    display: flex; align-items: baseline; gap: 14px; white-space: nowrap; z-index: 8;
+  }
+  #s1-lyric .pre { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; opacity: 0.94; }
+  #s1-lyric .acc { font-size: 62px; line-height: 1; }
+
+  .mac-win {
+    position: absolute; border-radius: 18px; background: rgba(252,252,253,0.94);
+    box-shadow: 0 32px 72px rgba(22,30,38,0.24), 0 6px 18px rgba(22,30,38,0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.72);
+    overflow: hidden;
+  }
+  .traffic { display: flex; gap: 7px; align-items: center; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+
+  /* Left floating mini photo card */
+  #s1-left-card {
+    left: 64px; top: 300px; width: 325px; height: 250px; padding: 10px;
+    background: rgba(255,255,255,0.94); border-radius: 18px; z-index: 12;
+  }
+  #s1-left-card .inner { width: 100%; height: 100%; border-radius: 12px; overflow: hidden; }
+
+  /* Hero Center Photos Preview window */
+  #s1-hero-win {
+    left: 380px; top: 242px; width: 676px; height: 526px; z-index: 15;
+    display: flex; flex-direction: column;
+  }
+  .photos-bar {
+    height: 46px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    background: rgba(248,249,250,0.92); border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 13.5px; color: #3a3f47;
+  }
+  .photos-bar .back { color: #007aff; font-weight: 500; }
+  .photos-bar .mid { text-align: center; line-height: 1.15; }
+  .photos-bar .mid b { display: block; font-size: 13.5px; color: #16181d; }
+  .photos-bar .mid span { font-size: 11px; color: #8c929c; }
+  .photos-bar .edit { color: #8c929c; font-weight: 500; }
+  #s1-hero-photo { flex: 1; position: relative; overflow: hidden; background: #1e2024; }
+  .photos-foot {
+    height: 48px; display: flex; align-items: center; justify-content: center; gap: 36px;
+    background: rgba(250,250,252,0.95); border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  #s1-heart { display: inline-flex; transform-origin: center; }
+
+  /* AirDrop popup */
+  #s1-airdrop {
+    position: absolute;
+    left: 162px; top: 432px; width: 324px; border-radius: 22px; z-index: 22;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(28px);
+    box-shadow: 0 34px 70px rgba(18,24,34,0.30), 0 6px 16px rgba(18,24,34,0.12), inset 0 1px 0 rgba(255,255,255,0.95);
+    border: 1px solid rgba(255,255,255,0.85);
+    overflow: hidden;
+  }
+  .ad-head { padding: 16px 18px 12px; text-align: center; }
+  .ad-head h4 { font-size: 16px; font-weight: 700; color: #15171c; margin-bottom: 3px; }
+  .ad-head p { font-size: 11.5px; color: #6e7480; }
+  .ad-img { width: 100%; height: 226px; overflow: hidden; background: #ddd; }
+  .ad-btns { display: grid; grid-template-columns: 1fr 1fr; height: 48px; border-top: 1px solid rgba(0,0,0,0.08); }
+  .ad-btn {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600;
+  }
+  .ad-btn.dec { color: #6e7480; background: rgba(255,255,255,0.85); }
+  .ad-btn.acc { color: #ffffff; background: #0a84ff; transition: background 0.1s; }
+
+  /* Right background Finder window */
+  #s1-finder {
+    left: 1016px; top: 228px; width: 470px; height: 342px; z-index: 10;
+    display: flex; flex-direction: column;
+  }
+  .finder-head {
+    height: 36px; padding: 0 14px; display: flex; align-items: center; gap: 14px;
+    background: #f4f5f7; border-bottom: 1px solid rgba(0,0,0,0.07);
+  }
+  .finder-body { flex: 1; display: grid; grid-template-columns: 112px 1fr; background: #ffffff; }
+  .finder-side {
+    background: #f3f5f8; border-right: 1px solid rgba(0,0,0,0.06);
+    padding: 14px 12px; font-size: 11.5px; color: #565d68; display: flex; flex-direction: column; gap: 9px;
+  }
+  .finder-side .active { color: #0a84ff; font-weight: 600; background: rgba(10,132,255,0.10); padding: 4px 8px; border-radius: 6px; margin: -4px -8px; }
+  .finder-main { padding: 14px 18px; }
+  .finder-main h5 { font-size: 18px; font-weight: 700; color: #1a1d24; margin-bottom: 14px; }
+  .folder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .folder-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10.5px; color: #5c6370; }
+  .folder-thumb { width: 72px; height: 54px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+
+  /* Right foreground Preview window (Match-Cut Bridge to Scene 2!) */
+  #s1-right-win {
+    left: 1068px; top: 342px; width: 472px; height: 398px; z-index: 18;
+    display: flex; flex-direction: column;
+  }
+  .prev-head {
+    height: 36px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+    background: rgba(248,248,250,0.96); border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 12px; color: #7a808c;
+  }
+  #s1-right-photo { flex: 1; overflow: hidden; }
+
+  /* Floating macOS Dock */
+  #s1-dock {
+    position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); z-index: 25;
+    padding: 10px 14px; border-radius: 22px;
+    background: rgba(255,255,255,0.46); backdrop-filter: blur(26px);
+    border: 1px solid rgba(255,255,255,0.62);
+    box-shadow: 0 18px 42px rgba(24,32,40,0.20), inset 0 1px 0 rgba(255,255,255,0.8);
+    display: flex; gap: 12px; align-items: center;
+  }
+  .dock-icon {
+    width: 48px; height: 48px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 20px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.16), inset 0 1px 1px rgba(255,255,255,0.45);
+  }
+
+  /* ================= SCENE 2: YOUR LIBRARY DASHBOARD ================= */
+  #s2 { background: var(--lib-bg); }
+  #s2-cam {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    transform-origin: 720px 540px;
+  }
+  .lib-shell {
+    position: absolute; inset: 0; display: grid; grid-template-columns: 446px 1fr;
+    padding: 46px 52px; gap: 44px;
+  }
+  .lib-sidebar {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 10px 6px;
+  }
+  .lib-nav { display: flex; flex-direction: column; gap: 16px; color: #787773; font-size: 17px; font-weight: 500; }
+  .lib-nav-item { display: flex; align-items: center; gap: 12px; }
+  .lib-nav-item.active { color: #191817; font-weight: 600; }
+  .lib-featured {
+    width: 392px; height: 344px; border-radius: 24px; overflow: hidden;
+    box-shadow: 0 24px 54px rgba(20,18,16,0.14), 0 4px 12px rgba(20,18,16,0.06);
+    margin: 18px 0 auto;
+  }
+  .lib-player {
+    margin-top: 24px; display: flex; flex-direction: column; gap: 14px; width: 392px;
+  }
+  .lib-track-row { display: flex; align-items: center; justify-content: space-between; }
+  .lib-track-meta b { display: block; font-size: 19px; color: #171615; font-weight: 700; }
+  .lib-track-meta span { font-size: 13.5px; color: #8c8a85; }
+  .lib-like-pill {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent-red);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 18px rgba(232,69,69,0.34);
+  }
+  .lib-progress { height: 4px; border-radius: 4px; background: rgba(0,0,0,0.09); overflow: hidden; }
+  .lib-progress-fill { height: 100%; width: 36%; background: #1d1c1a; border-radius: 4px; }
+  .lib-ctrl-row { display: flex; align-items: center; gap: 20px; }
+  .lib-pause-btn {
+    width: 48px; height: 48px; border-radius: 50%; background: #171615; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.20);
+  }
+  .fft-row { display: flex; align-items: center; gap: 5px; height: 32px; }
+  .fft-bar-red { width: 5px; border-radius: 99px; background: var(--accent-red); height: 8px; }
+
+  .lib-main { display: flex; flex-direction: column; }
+  .lib-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .lib-user { display: flex; align-items: center; gap: 14px; }
+  .lib-avatar { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .lib-user h2 { font-size: 32px; font-weight: 700; letter-spacing: -0.025em; color: #161514; }
+  .lib-pills { display: flex; gap: 10px; }
+  .lib-pill {
+    padding: 8px 18px; border-radius: 99px; font-size: 13.5px; font-weight: 600;
+    color: #5e5c58; background: rgba(0,0,0,0.05);
+  }
+  .lib-pill.active { background: #171615; color: #ffffff; }
+
+  #s2-lyric {
+    align-self: flex-end; margin: 4px 118px 24px 0;
+    font-size: 38px; color: #8b8680; opacity: 0.85;
+  }
+
+  .lib-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 26px;
+  }
+  .lib-card { display: flex; flex-direction: column; gap: 11px; transform-origin: center; }
+  .lib-card-img {
+    width: 100%; aspect-ratio: 1.14 / 1; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 16px 34px rgba(18,16,14,0.12), 0 3px 8px rgba(18,16,14,0.06);
+  }
+  .lib-card b { font-size: 15.5px; font-weight: 600; color: #201f1d; letter-spacing: -0.01em; }
+  .lib-card span { font-size: 12px; color: #96938d; margin-top: -6px; }
+
+  /* ================= SCENE 3: BURGUNDY GLASS PLAYER ================= */
+  #s3 {
+    background: radial-gradient(ellipse 75% 75% at 54% 42%, var(--burg-in) 0%, var(--burg-mid) 52%, var(--burg-out) 100%);
+  }
+  #s3-cam {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    transform-origin: 720px 540px; perspective: 1300px;
+  }
+  .burg-glow {
+    position: absolute; width: 820px; height: 820px; border-radius: 50%;
+    left: 460px; top: 80px;
+    background: radial-gradient(circle, rgba(226,86,62,0.28) 0%, rgba(160,34,24,0.0) 70%);
+    pointer-events: none;
+  }
+  #s3-peek-card {
+    position: absolute; left: 82px; top: 314px; width: 230px; height: 266px;
+    border-radius: 18px; overflow: hidden; transform: rotate(-4deg);
+    box-shadow: 0 26px 56px rgba(0,0,0,0.45);
+    opacity: 0.92;
+  }
+  #s3-player-card {
+    position: absolute; left: 224px; top: 190px; width: 472px; padding: 24px 24px 22px;
+    border-radius: 30px;
+    background: linear-gradient(155deg, rgba(135,52,44,0.52) 0%, rgba(44,14,12,0.72) 100%);
+    backdrop-filter: blur(36px);
+    border: 1.5px solid rgba(255,210,196,0.24);
+    box-shadow: 0 42px 92px rgba(10,2,2,0.58), inset 0 1px 0 rgba(255,255,255,0.24);
+    color: #fff;
+  }
+  .s3-cover {
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.42);
+    margin-bottom: 20px;
+  }
+  .s3-meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .s3-meta-row h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .s3-meta-row p { font-size: 16px; color: rgba(255,255,255,0.68); margin-top: 2px; }
+  .fft-row-sm { display: flex; align-items: center; gap: 3.5px; height: 26px; }
+  .fft-bar-w { width: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.92); height: 6px; }
+
+  .s3-prog-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.20); overflow: hidden; }
+  .s3-prog-fill { height: 100%; width: 35%; background: #ffffff; border-radius: 99px; }
+  .s3-times { display: flex; justify-content: space-between; font-size: 11.5px; color: rgba(255,255,255,0.58); margin-top: 7px; font-variant-numeric: tabular-nums; }
+  .s3-controls { display: flex; align-items: center; justify-content: center; gap: 44px; margin: 18px 0 18px; }
+  .s3-airplay {
+    margin: 0 auto; width: fit-content; padding: 7px 18px; border-radius: 99px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);
+    font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.88);
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  #s3-lyric {
+    position: absolute; left: 822px; top: 158px; font-size: 74px; color: rgba(255,250,248,0.97);
+    text-shadow: 0 10px 34px rgba(15,2,2,0.45);
+    white-space: nowrap;
+  }
+  #s3-hero-photo {
+    position: absolute; left: 778px; top: 264px; width: 556px; height: 416px;
+    border-radius: 24px; overflow: hidden;
+    box-shadow: 0 36px 76px rgba(12,2,2,0.50), 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  #s3-sub-photo {
+    position: absolute; left: 896px; top: 716px; width: 396px; height: 264px;
+    border-radius: 18px; padding: 10px; background: rgba(252,250,248,0.96);
+    box-shadow: 0 28px 60px rgba(12,2,2,0.48);
+    transform: rotate(-3deg);
+  }
+  #s3-sub-photo .inner { width: 100%; height: 100%; border-radius: 11px; overflow: hidden; }
+
+  /* ================= SCENE 4: WHITE CIRCULAR BRIDGE ================= */
+  #s4 { background: var(--white-bg); }
+  #s4-cam {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform-origin: 720px 540px;
+  }
+  .s4-top {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    font-size: 24px; font-weight: 600; color: #1d1c1b;
+  }
+  .fft-bar-dark { width: 3.5px; border-radius: 99px; background: #262523; height: 6px; }
+  .s4-whisper { font-size: 26px; color: #9c9892; margin-bottom: 34px; }
+  #s4-circle {
+    width: 244px; height: 244px; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 26px 56px rgba(20,18,16,0.18), 0 0 0 6px #ffffff;
+  }
+  .s4-artist { margin-top: 28px; font-size: 16px; color: #9d9a95; font-weight: 500; letter-spacing: 0.04em; }
+  .s4-note { margin-top: 10px; font-size: 20px; color: #2a2927; }
+
+  /* ================= SCENE 5: INSTAGRAM PROFILE GRID ================= */
+  #s5 { background: #fbfbfa; }
+  #s5-cam {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    transform-origin: 720px 540px; perspective: 1400px;
+  }
+  #s5-plane {
+    position: absolute; left: 90px; top: 52px; width: 1260px;
+    transform-origin: 630px 500px;
+  }
+  .ig-topbar {
+    display: flex; align-items: center; gap: 12px; padding-bottom: 22px;
+    border-bottom: 1px solid rgba(0,0,0,0.08); margin-bottom: 28px;
+    font-size: 22px; font-weight: 600; color: #1a1a1c; letter-spacing: -0.02em;
+  }
+  .ig-profile-head {
+    display: flex; align-items: center; gap: 44px; margin-bottom: 32px; padding-left: 24px;
+  }
+  .ig-story-ring {
+    width: 152px; height: 152px; border-radius: 50%; padding: 5px;
+    background: linear-gradient(45deg, #f9ce34 0%, #ee2a7b 52%, #6228d7 100%);
+    box-shadow: 0 12px 28px rgba(238,42,123,0.18);
+  }
+  .ig-story-ring-in {
+    width: 100%; height: 100%; border-radius: 50%; padding: 4px; background: #fff;
+  }
+  .ig-story-ring-in .av { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+  .ig-handle-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .ig-handle-row h3 { font-size: 32px; font-weight: 600; color: #141416; letter-spacing: -0.02em; }
+  .ig-follow-btn {
+    padding: 8px 20px; border-radius: 10px; background: #efefef;
+    font-size: 14px; font-weight: 600; color: #1c1c1e;
+  }
+  .ig-stats { display: flex; gap: 36px; font-size: 16px; color: #5c5c62; }
+  .ig-stats b { color: #141416; font-weight: 700; }
+
+  .ig-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .ig-tile {
+    width: 100%; aspect-ratio: 1.04 / 1; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.10);
+    position: relative;
+  }
+
+  /* ================= SCENE 6: DARK 3D IG STORIES CAROUSEL ================= */
+  #s6 { background: radial-gradient(ellipse 80% 70% at 50% 48%, #1a181e 0%, var(--dark-bg) 75%); }
+  #s6-cam {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    perspective: 1400px; transform-style: preserve-3d;
+  }
+  .story-card {
+    position: absolute; top: 100px; width: 520px; height: 880px;
+    left: 460px; border-radius: 28px; overflow: hidden;
+    background: #141418;
+    box-shadow: 0 42px 96px rgba(0,0,0,0.72), 0 0 0 1.5px rgba(255,255,255,0.14);
+    transform-origin: center center;
+  }
+  .story-card .bg-img { position: absolute; inset: 0; }
+  .story-scrim-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 160px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.0) 100%);
+  }
+  .story-scrim-bot {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 150px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.0) 100%);
+  }
+  .story-bars {
+    position: absolute; top: 16px; left: 16px; right: 16px;
+    display: flex; gap: 6px; z-index: 4;
+  }
+  .story-bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.32); overflow: hidden; }
+  .story-bar-fill { height: 100%; width: 0%; background: #ffffff; border-radius: 99px; }
+  .story-head {
+    position: absolute; top: 32px; left: 18px; right: 18px; z-index: 4;
+    display: flex; align-items: center; justify-content: space-between; color: #fff;
+  }
+  .story-user { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+  .story-user .av { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.85); }
+  .story-user .tm { font-weight: 400; opacity: 0.72; font-size: 13.5px; }
+  .story-foot {
+    position: absolute; bottom: 20px; left: 18px; right: 18px; z-index: 4;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .story-reply {
+    flex: 1; height: 46px; border-radius: 99px;
+    border: 1.5px solid rgba(255,255,255,0.42);
+    background: rgba(0,0,0,0.22); backdrop-filter: blur(12px);
+    display: flex; align-items: center; padding: 0 20px;
+    color: rgba(255,255,255,0.86); font-size: 14.5px;
+  }
+  .story-heart { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; transform-origin: center; }
+
+  /* ================= SCENE 7: BURGUNDY 5-CARD PHOTO FAN FINALE ================= */
+  #s7 {
+    background: radial-gradient(ellipse 74% 72% at 50% 44%, var(--burg-in) 0%, var(--burg-mid) 54%, var(--burg-out) 100%);
+  }
+  #s7-cam {
+    position: absolute; inset: 0; width: 1440px; height: 1080px;
+    transform-origin: 720px 520px; perspective: 1500px;
+  }
+  .fan-stage {
+    position: absolute; left: 0; right: 0; top: 150px; height: 500px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fan-card {
+    position: absolute; border-radius: 18px; background: #f8f6f2;
+    padding: 12px 12px 16px;
+    box-shadow: 0 36px 76px rgba(10,2,2,0.58), 0 8px 20px rgba(10,2,2,0.30);
+    transform-origin: center bottom;
+  }
+  .fan-card .inner { width: 100%; height: 100%; border-radius: 10px; overflow: hidden; }
+  .fan-card.center {
+    width: 472px; height: 374px; padding: 14px 14px 48px; z-index: 10;
+  }
+  .fan-card.mid { width: 370px; height: 290px; z-index: 6; }
+  .fan-card.outer { width: 310px; height: 248px; z-index: 3; }
+  .fan-caption {
+    position: absolute; left: 22px; bottom: 13px;
+    font-size: 20px; color: #7e7770;
+  }
+
+  #s7-lyric {
+    position: absolute; left: 50%; top: 710px; transform: translateX(-50%);
+    font-size: 66px; color: rgba(255,250,248,0.97);
+    text-shadow: 0 8px 32px rgba(10,2,2,0.48);
+    white-space: nowrap;
+  }
+
+  #s7-pill {
+    position: absolute; left: 50%; top: 822px; transform: translateX(-50%);
+    padding: 12px 24px 12px 14px; border-radius: 99px;
+    background: rgba(28,8,8,0.68); backdrop-filter: blur(28px);
+    border: 1px solid rgba(255,215,204,0.22);
+    box-shadow: 0 24px 54px rgba(8,2,2,0.54), inset 0 1px 0 rgba(255,255,255,0.18);
+    display: flex; align-items: center; gap: 16px; color: #fff;
+  }
+  .pill-cover { width: 52px; height: 52px; border-radius: 13px; overflow: hidden; box-shadow: 0 6px 14px rgba(0,0,0,0.38); }
+  .pill-meta { display: flex; flex-direction: column; min-width: 96px; }
+  .pill-meta b { font-size: 16px; font-weight: 700; line-height: 1.15; }
+  .pill-meta span { font-size: 12.5px; color: rgba(255,255,255,0.66); }
+  .pill-meta small { font-size: 11px; color: rgba(255,255,255,0.44); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- SCENE 1: macOS Desktop -->
+  <section id="s1" class="scene">
+    <div class="macos-menubar">
+      <div class="macos-menu-left">
+        <svg width="14" height="16" viewBox="0 0 14 17" fill="#1b1e23"><path d="M11.6 9.0c0-1.9 1.5-2.8 1.6-2.9-.9-1.3-2.2-1.5-2.7-1.5-1.1-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.4-.7-1.2 0-2.4.7-3 1.9-1.3 2.3-.3 5.6.9 7.4.6.9 1.4 1.9 2.3 1.8.9 0 1.3-.6 2.4-.6 1.1 0 1.4.6 2.4.6 1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2.1 0 0-1.9-.7-1.9-2.8zM9.7 3.3c.5-.6.9-1.5.8-2.3-.8 0-1.7.5-2.2 1.1-.5.6-.9 1.4-.8 2.3.9.1 1.7-.4 2.2-1.1z"/></svg>
+        <b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span>
+      </div>
+      <div class="macos-menu-right">
+        <svg width="16" height="12" viewBox="0 0 20 14" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round"><path d="M2 5c4.5-4 11.5-4 16 0M5 8.5c3-2.6 7-2.6 10 0M8.5 11.8c1-.9 2-.9 3 0"/></svg>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#1b1e23" stroke-width="1.7"><circle cx="7" cy="7" r="4.8"/><path d="M11 11l3.5 3.5" stroke-linecap="round"/></svg>
+        <span id="s1-clock">Thu Dec 29 9:41 PM</span>
+      </div>
+    </div>
+
+    <div id="s1-cam">
+      <div id="s1-lyric">
+        <span class="pre" id="s1-ly-pre"></span>
+        <span class="acc serif-italic" id="s1-ly-acc"></span>
+      </div>
+
+      <div id="s1-left-card" class="mac-win">
+        <div class="inner"><img id="img-s1-left" class="photo" /></div>
+      </div>
+
+      <div id="s1-hero-win" class="mac-win">
+        <div class="photos-bar">
+          <span class="back">&lsaquo; Recents</span>
+          <div class="mid"><b>Today</b><span>9:41 PM</span></div>
+          <span class="edit">Edit</span>
+        </div>
+        <div id="s1-hero-photo"><img id="img-s1-hero" class="photo" /></div>
+        <div class="photos-foot">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6c727e" stroke-width="2"><path d="M12 3v12m0-12l-4 4m4-4l4 4M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="s1-heart">
+            <svg width="21" height="21" viewBox="0 0 24 24">
+              <path id="s1-heart-path" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="none" stroke="#808694" stroke-width="2"/>
+            </svg>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6c727e" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div id="s1-airdrop">
+        <div class="ad-head">
+          <h4>AirDrop</h4>
+          <p id="s1-ad-sub">"My iPhone" would like to share a photo.</p>
+        </div>
+        <div class="ad-img"><img id="img-s1-airdrop" class="photo" /></div>
+        <div class="ad-btns">
+          <div class="ad-btn dec">Decline</div>
+          <div class="ad-btn acc" id="s1-ad-btn">Accept</div>
+        </div>
+      </div>
+
+      <div id="s1-finder" class="mac-win">
+        <div class="finder-head">
+          <div class="traffic"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+          <span style="font-size:12.5px;font-weight:600;color:#4a505a;">Recents</span>
+        </div>
+        <div class="finder-body">
+          <div class="finder-side">
+            <span class="active">Recents</span><span>AirDrop</span><span>Desktop</span><span>Photos</span><span>Memories</span>
+          </div>
+          <div class="finder-main">
+            <h5>Recent</h5>
+            <div class="folder-grid">
+              <div class="folder-item">
+                <svg width="64" height="50" viewBox="0 0 64 50"><path d="M4 10c0-3 2-5 5-5h15l5 6h26c3 0 5 2 5 5v25c0 3-2 5-5 5H9c-3 0-5-2-5-5V10z" fill="#59b5ff"/><path d="M4 16h56v25c0 3-2 5-5 5H9c-3 0-5-2-5-5V16z" fill="#73c4ff"/></svg>
+                <span>favorites</span>
+              </div>
+              <div class="folder-item">
+                <svg width="64" height="50" viewBox="0 0 64 50"><path d="M4 10c0-3 2-5 5-5h15l5 6h26c3 0 5 2 5 5v25c0 3-2 5-5 5H9c-3 0-5-2-5-5V10z" fill="#59b5ff"/><path d="M4 16h56v25c0 3-2 5-5 5H9c-3 0-5-2-5-5V16z" fill="#73c4ff"/></svg>
+                <span>camera roll</span>
+              </div>
+              <div class="folder-item">
+                <svg width="64" height="50" viewBox="0 0 64 50"><path d="M4 10c0-3 2-5 5-5h15l5 6h26c3 0 5 2 5 5v25c0 3-2 5-5 5H9c-3 0-5-2-5-5V10z" fill="#2b2f38"/><path d="M4 16h56v25c0 3-2 5-5 5H9c-3 0-5-2-5-5V16z" fill="#3a3f4b"/></svg>
+                <span>archive</span>
+              </div>
+              <div class="folder-item"><div class="folder-thumb"><img id="img-s1-f1" class="photo" /></div><span>IMG_0412</span></div>
+              <div class="folder-item"><div class="folder-thumb"><img id="img-s1-f2" class="photo" /></div><span>IMG_0418</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s1-right-win" class="mac-win">
+        <div class="prev-head">
+          <div class="traffic"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+          <span>IMG_0842.jpg</span>
+          <span style="width:42px;"></span>
+        </div>
+        <div id="s1-right-photo"><img id="img-s1-right" class="photo" /></div>
+      </div>
+
+      <div id="s1-dock">
+        <div class="dock-icon" style="background:linear-gradient(180deg,#4eb5ff,#1b7ef3);">F</div>
+        <div class="dock-icon" style="background:linear-gradient(180deg,#30c5ff,#007aff);">S</div>
+        <div class="dock-icon" style="background:linear-gradient(180deg,#67e275,#24b946);">M</div>
+        <div class="dock-icon" style="background:linear-gradient(180deg,#ff9468,#f25c4c);">P</div>
+        <div class="dock-icon" style="background:linear-gradient(180deg,#ff5678,#e8274c);">♪</div>
+        <div class="dock-icon" style="background:linear-gradient(180deg,#ffd754,#f7ab1c);">N</div>
+        <div class="dock-icon" style="background:linear-gradient(180deg,#9aa3b0,#656d7a);">⚙</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: YOUR LIBRARY DASHBOARD -->
+  <section id="s2" class="scene">
+    <div id="s2-cam">
+      <div class="lib-shell">
+        <div class="lib-sidebar">
+          <div class="lib-nav">
+            <div class="lib-nav-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+              <span>Home</span>
+            </div>
+            <div class="lib-nav-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+              <span>Search</span>
+            </div>
+            <div class="lib-nav-item active">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e84545" stroke-width="2.2"><path d="M4 19V5m5 14V5m5 14V8l6 2v9"/></svg>
+              <span id="s2-nav-lib">Your Library</span>
+            </div>
+          </div>
+
+          <div class="lib-featured"><img id="img-s2-feat" class="photo" /></div>
+
+          <div class="lib-player">
+            <div class="lib-track-row">
+              <div class="lib-track-meta">
+                <b id="s2-title">Stuck</b>
+                <span id="s2-artist">LANY</span>
+              </div>
+              <div class="lib-like-pill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+            </div>
+            <div class="lib-progress"><div class="lib-progress-fill" id="s2-prog"></div></div>
+            <div class="lib-ctrl-row">
+              <div class="lib-pause-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"/></svg>
+              </div>
+              <div class="fft-row" id="fft-s2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-main">
+          <div class="lib-top">
+            <div class="lib-user">
+              <div class="lib-avatar"><img id="img-s2-av" class="photo" /></div>
+              <h2 id="s2-lib-title">Your Library</h2>
+            </div>
+            <div class="lib-pills">
+              <span class="lib-pill active">Playlists</span>
+              <span class="lib-pill">Albums</span>
+              <span class="lib-pill">Artists</span>
+            </div>
+          </div>
+          <div id="s2-lyric" class="serif-italic">• stay here</div>
+          <div class="lib-grid" id="s2-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: BURGUNDY GLASS PLAYER & COLLAGE -->
+  <section id="s3" class="scene">
+    <div class="burg-glow" id="s3-glow"></div>
+    <div id="s3-cam">
+      <div id="s3-peek-card"><img id="img-s3-peek" class="photo" /></div>
+
+      <div id="s3-player-card">
+        <div class="s3-cover"><img id="img-s3-cover" class="photo" /></div>
+        <div class="s3-meta-row">
+          <div>
+            <h3 id="s3-title">Stuck</h3>
+            <p id="s3-artist">LANY</p>
+          </div>
+          <div class="fft-row-sm" id="fft-s3"></div>
+        </div>
+        <div class="s3-prog-track"><div class="s3-prog-fill" id="s3-prog"></div></div>
+        <div class="s3-times"><span id="s3-tcur">0:52</span><span>3:12</span></div>
+        <div class="s3-controls">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="rgba(255,255,255,0.88)"><path d="M11 12L20 6v12l-9-6zM2 12l9-6v12l-9-6z"/></svg>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="rgba(255,255,255,0.88)"><path d="M13 12L4 6v12l9-6zM22 12l-9-6v12l9-6z"/></svg>
+        </div>
+        <div class="s3-airplay">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 17H4a2 2 0 01-2-2V5a2 2 0 012-2h16a2 2 0 012 2v10a2 2 0 01-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15" fill="#fff" stroke="none"/></svg>
+          <span>AirPlay</span>
+        </div>
+      </div>
+
+      <div id="s3-lyric" class="serif-italic">stuck on you</div>
+      <div id="s3-hero-photo"><img id="img-s3-hero" class="photo" /></div>
+      <div id="s3-sub-photo"><div class="inner"><img id="img-s3-sub" class="photo" /></div></div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: MINIMALIST WHITE CIRCULAR BRIDGE -->
+  <section id="s4" class="scene">
+    <div id="s4-cam">
+      <div class="s4-top">
+        <div class="fft-row-sm" id="fft-s4"></div>
+        <span id="s4-title">Stuck</span>
+      </div>
+      <div class="s4-whisper serif-italic" id="s4-whisper">stuck on you</div>
+      <div id="s4-circle"><img id="img-s4-circle" class="photo" /></div>
+      <div class="s4-artist" id="s4-artist">LANY</div>
+      <div class="s4-note">♪</div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: INSTAGRAM PROFILE GRID -->
+  <section id="s5" class="scene">
+    <div id="s5-cam">
+      <div id="s5-plane">
+        <div class="ig-topbar">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1a1a1c" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="#1a1a1c" stroke="none"/></svg>
+          <span>Instagram</span>
+        </div>
+        <div class="ig-profile-head">
+          <div class="ig-story-ring"><div class="ig-story-ring-in"><div class="av"><img id="img-s5-av" class="photo" /></div></div></div>
+          <div>
+            <div class="ig-handle-row">
+              <h3 id="s5-handle">@goyounjung</h3>
+              <span class="ig-follow-btn">Following</span>
+            </div>
+            <div class="ig-stats">
+              <span><b id="s5-posts">712</b> posts</span>
+              <span><b id="s5-followers">8.4M</b> followers</span>
+              <span><b id="s5-following">142</b> following</span>
+            </div>
+          </div>
+        </div>
+        <div class="ig-grid" id="s5-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: DARK-MODE 3D INSTAGRAM STORIES CAROUSEL -->
+  <section id="s6" class="scene">
+    <div id="s6-cam"></div>
+  </section>
+
+  <!-- SCENE 7: BURGUNDY 5-CARD CURVED PHOTO FAN FINALE -->
+  <section id="s7" class="scene">
+    <div class="burg-glow" id="s7-glow"></div>
+    <div id="s7-cam">
+      <div class="fan-stage" id="s7-fan">
+        <div class="fan-card outer" id="fan-0"><div class="inner"><img id="img-fan-0" class="photo" /></div></div>
+        <div class="fan-card mid"   id="fan-1"><div class="inner"><img id="img-fan-1" class="photo" /></div></div>
+        <div class="fan-card center" id="fan-2">
+          <div class="inner"><img id="img-fan-2" class="photo" /></div>
+          <div class="fan-caption serif-italic" id="s7-caption">still stuck on you</div>
+        </div>
+        <div class="fan-card mid"   id="fan-3"><div class="inner"><img id="img-fan-3" class="photo" /></div></div>
+        <div class="fan-card outer" id="fan-4"><div class="inner"><img id="img-fan-4" class="photo" /></div></div>
+      </div>
+
+      <div id="s7-lyric" class="serif-italic">without you.</div>
+
+      <div id="s7-pill">
+        <div class="pill-cover"><img id="img-s7-cover" class="photo" /></div>
+        <div class="pill-meta">
+          <b id="s7-title">Stuck</b>
+          <span id="s7-artist">LANY</span>
+          <small id="s7-album">soft</small>
+        </div>
+        <div class="fft-row-sm" id="fft-s7"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="grain"></div>
+  <div id="fade-curtain"></div>
+</div>
+
+<script>
+const SPEC = __SPEC__;
+const FFT = __FFT__;
+
+window.DURATION = SPEC.duration;
+
+// ===== Math & Easing Helpers (strict 3-arg clamp) =====
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const prog = (t, t0, t1) => clamp((t - t0) / Math.max(1e-5, t1 - t0), 0, 1);
+
+// Smooth cubic/quintic + Alight Motion style overlapping curves
+const easeOutCubic = (u) => 1 - Math.pow(1 - u, 3);
+const easeInOutCubic = (u) => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const easeInCubic = (u) => u * u * u;
+const easeOutQuint = (u) => 1 - Math.pow(1 - u, 5);
+const easeOutBack = (u) => {
+  const c1 = 1.45, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+};
+const easeWhip = (u) => u < 0.5 ? 8 * u * u * u * u : 1 - Math.pow(-2 * u + 2, 4) / 2;
+
+function setPhoto(el, photoObj) {
+  if (!el || !photoObj) return;
+  el.src = photoObj.src;
+  el.style.objectPosition = photoObj.pos || '50% 22%';
+}
+
+function getFFT(t) {
+  const idx = clamp(Math.round(t * FFT.fps), 0, FFT.bands.length - 1);
+  return { bars: FFT.bands[idx], rms: FFT.rms[idx] / 100 };
+}
+
+function buildFftBars(containerId, count, cls) {
+  const el = document.getElementById(containerId);
+  const bars = [];
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('div');
+    b.className = cls;
+    el.appendChild(b);
+    bars.push(b);
+  }
+  return bars;
+}
+
+// ===== Apply Theme Tokens & Populate DOM =====
+const rootStyle = document.documentElement.style;
+rootStyle.setProperty('--desktop-in', SPEC.theme.desktop_bg_inner);
+rootStyle.setProperty('--desktop-out', SPEC.theme.desktop_bg_outer);
+rootStyle.setProperty('--lib-bg', SPEC.theme.library_bg);
+rootStyle.setProperty('--burg-in', SPEC.theme.burgundy_inner);
+rootStyle.setProperty('--burg-mid', SPEC.theme.burgundy_mid);
+rootStyle.setProperty('--burg-out', SPEC.theme.burgundy_outer);
+rootStyle.setProperty('--white-bg', SPEC.theme.white_bg);
+rootStyle.setProperty('--dark-bg', SPEC.theme.dark_bg);
+rootStyle.setProperty('--accent-red', SPEC.theme.accent_red);
+
+const P = SPEC.photos;
+const PROF = SPEC.profile;
+const LY = SPEC.lyrics;
+const SC = SPEC.scenes;
+
+// Scene 1 assets & text
+document.getElementById('s1-ly-pre').textContent = LY.scene1_prefix;
+document.getElementById('s1-ly-acc').textContent = LY.scene1_accent;
+document.getElementById('s1-ad-sub').textContent = `"${PROF.airdrop_sender}" would like to share a photo.`;
+setPhoto(document.getElementById('img-s1-hero'), P[0]);
+setPhoto(document.getElementById('img-s1-left'), P[2]);
+setPhoto(document.getElementById('img-s1-airdrop'), P[3]);
+setPhoto(document.getElementById('img-s1-right'), P[1]); // Bridge to Scene 2 featured!
+setPhoto(document.getElementById('img-s1-f1'), P[4]);
+setPhoto(document.getElementById('img-s1-f2'), P[6]);
+
+// Scene 2 assets & grid
+document.getElementById('s2-nav-lib').textContent = PROF.library_title;
+document.getElementById('s2-lib-title').textContent = PROF.library_title;
+document.getElementById('s2-title').textContent = SPEC.title;
+document.getElementById('s2-artist').textContent = SPEC.artist;
+document.getElementById('s2-lyric').textContent = LY.scene2_accent;
+setPhoto(document.getElementById('img-s2-feat'), P[1]); // Exact match-cut from Scene 1 right window!
+setPhoto(document.getElementById('img-s2-av'), { src: PROF.avatar_src, pos: PROF.avatar_pos });
+
+const libGrid = document.getElementById('s2-grid');
+const libCardIndices = [8, 2, 9, 4, 3, 5]; // Card 5 (bottom-right) bridges straight to Scene 3 hero!
+const libCardEls = [];
+for (let i = 0; i < 6; i++) {
+  const card = document.createElement('div');
+  card.className = 'lib-card';
+  const ph = P[libCardIndices[i] % P.length];
+  const label = (PROF.library_cards && PROF.library_cards[i]) || ph.caption || `memory 0${i + 1}`;
+  card.innerHTML = `
+    <div class="lib-card-img"><img class="photo" src="${ph.src}" style="object-position:${ph.pos}" /></div>
+    <b>${label}</b>
+    <span>• Playlist · ${12 + i * 3} memories</span>
+  `;
+  libGrid.appendChild(card);
+  libCardEls.push(card);
+}
+
+// Scene 3 assets
+document.getElementById('s3-title').textContent = SPEC.title;
+document.getElementById('s3-artist').textContent = SPEC.artist;
+document.getElementById('s3-lyric').textContent = LY.scene3_accent;
+setPhoto(document.getElementById('img-s3-cover'), { src: SPEC.cover, pos: '50% 50%' });
+setPhoto(document.getElementById('img-s3-hero'), P[5]); // Exact bridge from Scene 2 bottom-right card!
+setPhoto(document.getElementById('img-s3-sub'), P[4]);
+setPhoto(document.getElementById('img-s3-peek'), P[7]);
+
+// Scene 4 assets
+document.getElementById('s4-title').textContent = SPEC.title;
+document.getElementById('s4-artist').textContent = SPEC.artist;
+document.getElementById('s4-whisper').textContent = LY.scene4_whisper;
+setPhoto(document.getElementById('img-s4-circle'), P[3]);
+
+// Scene 5 Instagram Profile Grid
+const handleClean = (PROF.handle || 'profile').replace(/^@/, '');
+document.getElementById('s5-handle').textContent = '@' + handleClean;
+document.getElementById('s5-posts').textContent = PROF.posts;
+document.getElementById('s5-followers').textContent = PROF.followers;
+document.getElementById('s5-following').textContent = PROF.following;
+setPhoto(document.getElementById('img-s5-av'), { src: PROF.avatar_src, pos: PROF.avatar_pos });
+
+const igGrid = document.getElementById('s5-grid');
+const igIndices = [0, 2, 3, 9, 6, 7]; // Tile 5 (bottom-right) == P[7] -> Story #1 in Scene 6!
+const igTileEls = [];
+for (let i = 0; i < 6; i++) {
+  const tile = document.createElement('div');
+  tile.className = 'ig-tile';
+  const ph = P[igIndices[i] % P.length];
+  tile.innerHTML = `<img class="photo" src="${ph.src}" style="object-position:${ph.pos}" />`;
+  igGrid.appendChild(tile);
+  igTileEls.push(tile);
+}
+
+// Scene 6 Instagram Stories 4-Card 3D Carousel
+const s6Cam = document.getElementById('s6-cam');
+const storyIndices = [7, 8, 9, 3]; // Starts with P[7] bridged from IG Grid bottom-right!
+const storyEls = [];
+const storyBarFills = [];
+const storyHearts = [];
+for (let i = 0; i < 4; i++) {
+  const ph = P[storyIndices[i] % P.length];
+  const tm = (PROF.story_times && PROF.story_times[i]) || `${20 + i * 25}m`;
+  const card = document.createElement('div');
+  card.className = 'story-card';
+  let barsHtml = '';
+  for (let b = 0; b < 4; b++) {
+    barsHtml += `<div class="story-bar"><div class="story-bar-fill" data-story="${i}" data-bar="${b}"></div></div>`;
+  }
+  card.innerHTML = `
+    <div class="bg-img"><img class="photo" src="${ph.src}" style="object-position:${ph.pos}" /></div>
+    <div class="story-scrim-top"></div>
+    <div class="story-scrim-bot"></div>
+    <div class="story-bars">${barsHtml}</div>
+    <div class="story-head">
+      <div class="story-user">
+        <div class="av"><img class="photo" src="${PROF.avatar_src}" style="object-position:${PROF.avatar_pos}" /></div>
+        <span>${handleClean}</span>
+        <span class="tm">${tm}</span>
+      </div>
+      <span style="font-size:20px;letter-spacing:2px;opacity:0.9;">•••</span>
+    </div>
+    <div class="story-foot">
+      <div class="story-reply">Send message</div>
+      <div class="story-heart" id="st-heart-${i}">
+        <svg width="26" height="26" viewBox="0 0 24 24">
+          <path id="st-heart-p-${i}" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="none" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+      </div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </div>
+  `;
+  s6Cam.appendChild(card);
+  storyEls.push(card);
+  storyBarFills.push(Array.from(card.querySelectorAll('.story-bar-fill')));
+  storyHearts.push({
+    wrap: card.querySelector(`#st-heart-${i}`),
+    path: card.querySelector(`#st-heart-p-${i}`),
+  });
+}
+
+// Scene 7 5-Card Fan Finale
+setPhoto(document.getElementById('img-fan-0'), P[0]);
+setPhoto(document.getElementById('img-fan-1'), P[4]);
+setPhoto(document.getElementById('img-fan-2'), P[6]); // Hero center heart-hands / signature shot
+setPhoto(document.getElementById('img-fan-3'), P[5]);
+setPhoto(document.getElementById('img-fan-4'), P[1]);
+setPhoto(document.getElementById('img-s7-cover'), { src: SPEC.cover, pos: '50% 50%' });
+document.getElementById('s7-caption').textContent = LY.scene7_caption;
+document.getElementById('s7-lyric').textContent = LY.scene7_finale;
+document.getElementById('s7-title').textContent = SPEC.title;
+document.getElementById('s7-artist').textContent = SPEC.artist;
+document.getElementById('s7-album').textContent = SPEC.album || '';
+
+// Build 16-bar FFT DOM nodes across all 4 live audio visualizers
+const fftS2 = buildFftBars('fft-s2', 16, 'fft-bar-red');
+const fftS3 = buildFftBars('fft-s3', 16, 'fft-bar-w');
+const fftS4 = buildFftBars('fft-s4', 8,  'fft-bar-dark');
+const fftS7 = buildFftBars('fft-s7', 16, 'fft-bar-w');
+
+// Cached scene DOM refs
+const elS1 = document.getElementById('s1'), elS1Cam = document.getElementById('s1-cam');
+const elS1Left = document.getElementById('s1-left-card'), elS1Hero = document.getElementById('s1-hero-win');
+const elS1AD = document.getElementById('s1-airdrop'), elS1ADBtn = document.getElementById('s1-ad-btn');
+const elS1Finder = document.getElementById('s1-finder'), elS1Right = document.getElementById('s1-right-win');
+const elS1Dock = document.getElementById('s1-dock'), elS1Lyric = document.getElementById('s1-lyric');
+const elS1Heart = document.getElementById('s1-heart'), elS1HeartP = document.getElementById('s1-heart-path');
+
+const elS2 = document.getElementById('s2'), elS2Cam = document.getElementById('s2-cam');
+const elS2Lyric = document.getElementById('s2-lyric'), elS2Prog = document.getElementById('s2-prog');
+
+const elS3 = document.getElementById('s3'), elS3Cam = document.getElementById('s3-cam');
+const elS3Player = document.getElementById('s3-player-card'), elS3Peek = document.getElementById('s3-peek-card');
+const elS3Hero = document.getElementById('s3-hero-photo'), elS3Sub = document.getElementById('s3-sub-photo');
+const elS3Lyric = document.getElementById('s3-lyric'), elS3Glow = document.getElementById('s3-glow');
+const elS3Prog = document.getElementById('s3-prog'), elS3TCur = document.getElementById('s3-tcur');
+
+const elS4 = document.getElementById('s4'), elS4Cam = document.getElementById('s4-cam');
+const elS4Circle = document.getElementById('s4-circle');
+
+const elS5 = document.getElementById('s5'), elS5Cam = document.getElementById('s5-cam'), elS5Plane = document.getElementById('s5-plane');
+
+const elS6 = document.getElementById('s6');
+
+const elS7 = document.getElementById('s7'), elS7Cam = document.getElementById('s7-cam');
+const elS7Lyric = document.getElementById('s7-lyric'), elS7Pill = document.getElementById('s7-pill');
+const elS7Glow = document.getElementById('s7-glow');
+const fanEls = [0,1,2,3,4].map(i => document.getElementById(`fan-${i}`));
+const elCurtain = document.getElementById('fade-curtain');
+
+function formatMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function updateFFTWidgets(t) {
+  const { bars, rms } = getFFT(t);
+  for (let i = 0; i < 16; i++) {
+    const v = bars[i] / 100;
+    fftS2[i].style.height = `${Math.round(5 + v * 25)}px`;
+    fftS3[i].style.height = `${Math.round(4 + v * 20)}px`;
+    fftS7[i].style.height = `${Math.round(4 + v * 22)}px`;
+  }
+  for (let i = 0; i < 8; i++) {
+    const v = bars[i * 2] / 100;
+    fftS4[i].style.height = `${Math.round(4 + v * 16)}px`;
+  }
+  return rms;
+}
+
+// ===== Deterministic Master Seek Function =====
+window.seek = function seek(t) {
+  t = clamp(t, 0, SPEC.duration);
+  const rms = updateFFTWidgets(t);
+
+  const s1E = SC.s1_end;
+  const s2E = SC.s2_end;
+  const s3E = SC.s3_end;
+  const s4E = SC.s4_end;
+  const s5E = SC.s5_end;
+  const s6E = SC.s6_end;
+  const dur = SPEC.duration;
+
+  // Overlap windows for seamless zero-black-flash handoffs
+  const tr12 = 0.45;
+  const tr23 = 0.45;
+  const tr34 = 0.32;
+  const tr45 = 0.30;
+  const tr56 = 0.45;
+  const tr67 = 0.50;
+
+  // ---- SCENE 1: macOS Desktop (0 -> s1E) ----
+  if (t <= s1E + tr12 * 0.5) {
+    elS1.style.display = 'block';
+    const u = prog(t, 0, s1E);
+    const outP = prog(t, s1E - tr12, s1E + tr12 * 0.35);
+    const op = 1 - easeInOutCubic(prog(t, s1E - tr12 * 0.35, s1E + tr12 * 0.25));
+    elS1.style.opacity = op.toFixed(4);
+    elS1.style.zIndex = 20;
+
+    // Continuous additive pan right + zoom into right preview window at end
+    const panX = -320 * easeInOutCubic(prog(u, 0.08, 0.88)) - 420 * easeInCubic(outP);
+    const panY = -14 * Math.sin(u * Math.PI) - 24 * easeInCubic(outP);
+    const camScale = 1.0 + 0.06 * easeOutCubic(prog(u, 0.0, 0.72)) + 1.55 * easeInCubic(outP);
+    const rotY = lerp(2.2, -3.2, easeInOutCubic(u));
+    const blur = 9 * Math.sin(Math.PI * clamp(outP, 0, 1));
+    elS1Cam.style.transform = `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0) scale(${camScale.toFixed(4)}) rotateY(${rotY.toFixed(2)}deg)`;
+    elS1.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
+
+    // Lyric gentle float
+    const lyIn = easeOutCubic(prog(u, 0.0, 0.16));
+    elS1Lyric.style.opacity = (lyIn * (1 - easeInCubic(prog(u, 0.72, 0.90)))).toFixed(4);
+    elS1Lyric.style.transform = `translate(-50%, ${lerp(14, 0, lyIn).toFixed(1)}px)`;
+
+    // Left card gentle parallax
+    const lcIn = easeOutCubic(prog(u, 0.0, 0.18));
+    elS1Left.style.opacity = lcIn.toFixed(4);
+    elS1Left.style.transform = `translate3d(${lerp(-24, 0, lcIn).toFixed(1)}px, ${(Math.sin(t * 1.4) * 5).toFixed(1)}px, 0) rotate(${lerp(-3.5, -1.6, u).toFixed(2)}deg)`;
+
+    // Hero window float + heart like tap at u=0.43
+    const hScale = 1 + 0.012 * Math.sin(t * 1.1);
+    elS1Hero.style.transform = `translate3d(0, ${(Math.cos(t * 1.2) * 4).toFixed(1)}px, 0) scale(${hScale.toFixed(4)})`;
+    const heartHit = prog(u, 0.42, 0.50);
+    if (heartHit > 0) {
+      elS1HeartP.setAttribute('fill', '#ef4444');
+      elS1HeartP.setAttribute('stroke', '#ef4444');
+      const pop = 1 + 0.36 * Math.sin(Math.PI * easeOutCubic(heartHit));
+      elS1Heart.style.transform = `scale(${pop.toFixed(3)})`;
+    } else {
+      elS1HeartP.setAttribute('fill', 'none');
+      elS1HeartP.setAttribute('stroke', '#808694');
+      elS1Heart.style.transform = 'scale(1)';
+    }
+
+    // AirDrop pops in at u=0.28, Accept -> Saved at u=0.56, fades out gracefully
+    const adIn = easeOutBack(prog(u, 0.27, 0.40));
+    const adOp = prog(u, 0.27, 0.34) * (1 - prog(u, 0.64, 0.78));
+    elS1AD.style.opacity = clamp(adOp, 0, 1).toFixed(4);
+    elS1AD.style.transform = `translate3d(0, ${lerp(42, 0, clamp(adIn, 0, 1.15)).toFixed(1)}px, 0) scale(${lerp(0.84, 1.0, adIn).toFixed(4)}) rotate(-1.5deg)`;
+    if (u >= 0.56) {
+      elS1ADBtn.textContent = 'Saved';
+      elS1ADBtn.style.background = '#1890ff';
+    } else {
+      elS1ADBtn.textContent = 'Accept';
+      elS1ADBtn.style.background = '#0a84ff';
+    }
+
+    // Right Finder & Foreground Preview window slide in
+    const fIn = easeOutCubic(prog(u, 0.34, 0.56));
+    elS1Finder.style.opacity = fIn.toFixed(4);
+    elS1Finder.style.transform = `translate3d(${lerp(90, 0, fIn).toFixed(1)}px, ${lerp(18, 0, fIn).toFixed(1)}px, 0)`;
+
+    const rwIn = easeOutBack(prog(u, 0.48, 0.68));
+    elS1Right.style.opacity = clamp(prog(u, 0.48, 0.56), 0, 1).toFixed(4);
+    elS1Right.style.transform = `translate3d(${lerp(80, 0, clamp(rwIn, 0, 1.1)).toFixed(1)}px, ${lerp(44, 0, clamp(rwIn, 0, 1.1)).toFixed(1)}px, 0) scale(${lerp(0.90, 1.0, rwIn).toFixed(4)})`;
+
+    elS1Dock.style.transform = `translateX(-50%) translateY(${(Math.sin(t * 1.1) * 2).toFixed(1)}px)`;
+  } else {
+    elS1.style.opacity = '0';
+    elS1.style.display = 'none';
+  }
+
+  // ---- SCENE 2: Apple Music / Spotify "Your Library" (s1E -> s2E) ----
+  if (t >= s1E - tr12 * 0.5 && t <= s2E + tr23 * 0.4) {
+    elS2.style.display = 'block';
+    const u = prog(t, s1E, s2E);
+    const inP = easeOutCubic(prog(t, s1E - tr12 * 0.35, s1E + tr12 * 0.55));
+    const outP = prog(t, s2E - tr23, s2E + tr23 * 0.3);
+    const fadeOut = 1 - easeInOutCubic(prog(t, s2E - tr23 * 0.3, s2E + tr23 * 0.25));
+    elS2.style.opacity = (inP * fadeOut).toFixed(4);
+    elS2.style.zIndex = 22;
+
+    // Continuous zoom-out reveal -> slow diagonal pan across 3x2 grid -> accelerating zoom into bottom-right card!
+    const introScale = lerp(1.36, 1.0, inP);
+    const introX = lerp(240, 0, inP);
+    const glideX = lerp(0, -185, easeInOutCubic(prog(u, 0.10, 0.85))) - 310 * easeInCubic(outP);
+    const glideY = lerp(0, -110, easeInOutCubic(prog(u, 0.10, 0.85))) - 205 * easeInCubic(outP);
+    const glideScale = 1.0 + 0.24 * easeInOutCubic(prog(u, 0.12, 0.84)) + 1.38 * easeInCubic(outP);
+    const totalScale = introScale * glideScale;
+    const blur = 7 * Math.sin(Math.PI * clamp(outP, 0, 1)) + 5 * (1 - inP);
+
+    elS2Cam.style.transform = `translate3d(${(introX + glideX).toFixed(2)}px, ${glideY.toFixed(2)}px, 0) scale(${totalScale.toFixed(4)})`;
+    elS2.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
+    elS2Prog.style.width = `${(26 + u * 22).toFixed(1)}%`;
+
+    // Staggered subtle card entrance & highlight focus on card #5 ("stuck on you")
+    libCardEls.forEach((card, i) => {
+      const cIn = easeOutCubic(prog(u, 0.04 + i * 0.04, 0.26 + i * 0.04));
+      const focusBoost = i === 5 ? 1 + 0.045 * easeOutBack(prog(u, 0.56, 0.72)) : 1.0;
+      card.style.opacity = lerp(0.55, 1.0, cIn).toFixed(3);
+      card.style.transform = `translateY(${lerp(22, 0, cIn).toFixed(1)}px) scale(${focusBoost.toFixed(4)})`;
+    });
+    const ly2 = easeOutCubic(prog(u, 0.12, 0.34));
+    elS2Lyric.style.opacity = (ly2 * 0.88).toFixed(3);
+    elS2Lyric.style.transform = `translateY(${lerp(12, 0, ly2).toFixed(1)}px)`;
+  } else {
+    elS2.style.opacity = '0';
+    elS2.style.display = 'none';
+  }
+
+  // ---- SCENE 3: Deep Burgundy Glass Player (s2E -> s3E) ----
+  if (t >= s2E - tr23 * 0.45 && t <= s3E + tr34 * 0.4) {
+    elS3.style.display = 'block';
+    const u = prog(t, s2E, s3E);
+    const inP = easeOutCubic(prog(t, s2E - tr23 * 0.35, s2E + tr23 * 0.45));
+    const whipOut = easeWhip(prog(t, s3E - tr34, s3E + tr34 * 0.15));
+    const fadeOut = 1 - prog(t, s3E - 0.08, s3E + 0.12);
+    elS3.style.opacity = (inP * fadeOut).toFixed(4);
+    elS3.style.zIndex = 24;
+
+    const camScale = lerp(1.24, 1.0, inP) + 0.055 * easeInOutCubic(u);
+    const camX = lerp(0, -1480, whipOut) + lerp(16, -24, u);
+    const camRotY = lerp(-5.5, 4.2, easeInOutCubic(u));
+    const blur = 18 * Math.sin(Math.PI * whipOut) + 5 * (1 - inP);
+
+    elS3Cam.style.transform = `translate3d(${camX.toFixed(2)}px, ${(Math.sin(t * 1.1) * 5).toFixed(1)}px, 0) scale(${camScale.toFixed(4)}) rotateY(${camRotY.toFixed(2)}deg)`;
+    elS3.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
+
+    // Subtle beat-breathing spotlight glow
+    elS3Glow.style.transform = `scale(${(1 + rms * 0.18).toFixed(3)})`;
+    elS3Glow.style.opacity = (0.72 + rms * 0.28).toFixed(3);
+
+    // Individual layer parallax inside Scene 3
+    elS3Player.style.transform = `translate3d(${lerp(-28, 0, inP).toFixed(1)}px, ${(Math.sin(t * 1.4) * 6).toFixed(1)}px, 0) rotateY(${(4 - u * 6).toFixed(2)}deg)`;
+    elS3Peek.style.transform = `translate3d(${lerp(-40, 8, u).toFixed(1)}px, ${(Math.cos(t * 1.2) * 8).toFixed(1)}px, 0) rotate(${(-5 + u * 2).toFixed(2)}deg)`;
+    elS3Hero.style.transform = `translate3d(${lerp(36, 0, inP).toFixed(1)}px, ${(Math.cos(t * 1.3) * 5).toFixed(1)}px, 0) scale(${(1 + u * 0.025).toFixed(4)})`;
+    const subIn = easeOutBack(prog(u, 0.14, 0.36));
+    elS3Sub.style.opacity = clamp(prog(u, 0.14, 0.24), 0, 1).toFixed(3);
+    elS3Sub.style.transform = `translate3d(0, ${lerp(42, 0, clamp(subIn, 0, 1.1)).toFixed(1)}px, 0) rotate(${(-3.5 + u * 1.8).toFixed(2)}deg) scale(${lerp(0.92, 1.0, subIn).toFixed(4)})`;
+
+    const ly3 = easeOutCubic(prog(u, 0.08, 0.28));
+    elS3Lyric.style.opacity = ly3.toFixed(3);
+    elS3Lyric.style.transform = `translateY(${lerp(20, 0, ly3).toFixed(1)}px)`;
+
+    // Live scrubbing progress bar & clock
+    const fakeSec = 50 + (t - s2E);
+    elS3TCur.textContent = formatMMSS(fakeSec);
+    elS3Prog.style.width = `${clamp((fakeSec / 192) * 100, 10, 95).toFixed(1)}%`;
+  } else {
+    elS3.style.opacity = '0';
+    elS3.style.display = 'none';
+  }
+
+  // ---- SCENE 4: Minimalist White Circular Bridge (s3E -> s4E) ----
+  if (t >= s3E - tr34 * 0.85 && t <= s4E + tr45 * 0.5) {
+    elS4.style.display = 'block';
+    const u = prog(t, s3E, s4E);
+    const whipIn = easeWhip(prog(t, s3E - tr34 * 0.85, s3E + tr34 * 0.25));
+    const whipOut = easeWhip(prog(t, s4E - tr45, s4E + tr45 * 0.25));
+    const op = clamp(prog(t, s3E - tr34 * 0.5, s3E), 0, 1) * (1 - prog(t, s4E - 0.04, s4E + 0.14));
+    elS4.style.opacity = op.toFixed(4);
+    elS4.style.zIndex = 26;
+
+    const camX = lerp(1150, 0, whipIn) + lerp(0, -1250, whipOut);
+    const blur = 16 * Math.sin(Math.PI * whipIn) + 16 * Math.sin(Math.PI * whipOut);
+    elS4Cam.style.transform = `translate3d(${camX.toFixed(2)}px, 0, 0) scale(${(1.0 + 0.06 * u).toFixed(4)})`;
+    elS4.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
+
+    const pulse = 1.0 + 0.055 * rms + 0.03 * Math.sin(u * Math.PI);
+    elS4Circle.style.transform = `scale(${pulse.toFixed(4)})`;
+  } else {
+    elS4.style.opacity = '0';
+    elS4.style.display = 'none';
+  }
+
+  // ---- SCENE 5: 3D-Tilted Instagram Profile Grid (s4E -> s5E) ----
+  if (t >= s4E - tr45 * 0.85 && t <= s5E + tr56 * 0.4) {
+    elS5.style.display = 'block';
+    const u = prog(t, s4E, s5E);
+    const whipIn = easeWhip(prog(t, s4E - tr45 * 0.8, s4E + tr45 * 0.28));
+    const diveOut = easeInCubic(prog(t, s5E - tr56, s5E + tr56 * 0.25));
+    const op = clamp(prog(t, s4E - tr45 * 0.5, s4E), 0, 1) * (1 - prog(t, s5E - tr56 * 0.25, s5E + tr56 * 0.2));
+    elS5.style.opacity = op.toFixed(4);
+    elS5.style.zIndex = 28;
+
+    // Sweep in from right -> smooth downward pan & 3D tilt -> dive into bottom-right tile (tile #5)!
+    const camX = lerp(1100, 0, whipIn) - 470 * diveOut;
+    const camY = lerp(34, -145, easeInOutCubic(prog(u, 0.14, 0.88))) - 255 * diveOut;
+    const camScale = 1.0 + 0.15 * easeInOutCubic(prog(u, 0.12, 0.86)) + 1.65 * diveOut;
+    const blur = 14 * Math.sin(Math.PI * whipIn) + 8 * Math.sin(Math.PI * clamp(diveOut, 0, 1));
+
+    elS5Cam.style.transform = `translate3d(${camX.toFixed(2)}px, ${camY.toFixed(2)}px, 0) scale(${camScale.toFixed(4)})`;
+    elS5Plane.style.transform = `rotateY(${lerp(8.5, -2.5, easeInOutCubic(u)).toFixed(2)}deg) rotateX(${lerp(3.5, 0.5, u).toFixed(2)}deg)`;
+    elS5.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
+
+    igTileEls.forEach((tile, i) => {
+      const tIn = easeOutCubic(prog(u, 0.03 + i * 0.04, 0.24 + i * 0.04));
+      tile.style.opacity = lerp(0.65, 1.0, tIn).toFixed(3);
+      tile.style.transform = `translateY(${lerp(20, 0, tIn).toFixed(1)}px)`;
+    });
+  } else {
+    elS5.style.opacity = '0';
+    elS5.style.display = 'none';
+  }
+
+  // ---- SCENE 6: Dark-Mode 3D Instagram Stories Carousel (s5E -> s6E) ----
+  if (t >= s5E - tr56 * 0.45 && t <= s6E + tr67 * 0.45) {
+    elS6.style.display = 'block';
+    const u = prog(t, s5E, s6E);
+    const inP = easeOutCubic(prog(t, s5E - tr56 * 0.35, s5E + tr56 * 0.45));
+    const outP = easeInOutCubic(prog(t, s6E - tr67 * 0.5, s6E + tr67 * 0.35));
+    elS6.style.opacity = (inP * (1 - outP)).toFixed(4);
+    elS6.style.zIndex = 30;
+
+    // Continuous overlapping carousel position from Story 0 -> Story 3 (never stops dead!)
+    // Uses additive S-curve hops blended with continuous forward drift
+    const drift = u * 0.32;
+    const hop1 = easeInOutCubic(prog(u, 0.18, 0.38)) * 0.90;
+    const hop2 = easeInOutCubic(prog(u, 0.46, 0.66)) * 0.90;
+    const hop3 = easeInOutCubic(prog(u, 0.72, 0.90)) * 0.88;
+    const activeIdx = clamp(drift + hop1 + hop2 + hop3, 0, 3.05);
+
+    const introScale = lerp(1.18, 1.0, inP);
+    const outroScale = lerp(1.0, 0.86, outP);
+    const blur = 6 * (1 - inP) + 9 * Math.sin(Math.PI * outP);
+    elS6.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
+
+    storyEls.forEach((card, i) => {
+      const d = i - activeIdx; // 0 = centered hero card
+      const tx = d * 610;
+      const tz = -Math.abs(d) * 180;
+      const ry = clamp(-d * 17, -28, 28);
+      const sc = (1.0 - Math.min(0.22, Math.abs(d) * 0.14)) * introScale * outroScale;
+      const brightness = clamp(1.0 - Math.abs(d) * 0.42, 0.35, 1.0);
+      card.style.transform = `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      card.style.filter = `brightness(${brightness.toFixed(3)})`;
+      card.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
+
+      // Live segmented progress bars inside each Story card
+      const fills = storyBarFills[i];
+      for (let b = 0; b < 4; b++) {
+        if (b < i) fills[b].style.width = '100%';
+        else if (b > i) fills[b].style.width = '0%';
+        else {
+          const segP = prog(u, i * 0.25, (i + 1) * 0.25);
+          fills[b].style.width = `${(segP * 100).toFixed(1)}%`;
+        }
+      }
+
+      // Heart like animation synced with ClearSFX taps (Stories 0, 1, 3)
+      const hitMap = { 0: 0.15, 1: 0.45, 3: 0.83 };
+      const ht = hitMap[i];
+      if (ht !== undefined && u >= ht) {
+        const hp = prog(u, ht, ht + 0.08);
+        storyHearts[i].path.setAttribute('fill', '#ef4444');
+        storyHearts[i].path.setAttribute('stroke', '#ef4444');
+        const pop = 1 + 0.40 * Math.sin(Math.PI * easeOutCubic(hp));
+        storyHearts[i].wrap.style.transform = `scale(${pop.toFixed(3)})`;
+      } else {
+        storyHearts[i].path.setAttribute('fill', 'none');
+        storyHearts[i].path.setAttribute('stroke', '#ffffff');
+        storyHearts[i].wrap.style.transform = 'scale(1)';
+      }
+    });
+  } else {
+    elS6.style.opacity = '0';
+    elS6.style.display = 'none';
+  }
+
+  // ---- SCENE 7: Burgundy 5-Card Curved Photo Fan Finale (s6E -> dur) ----
+  if (t >= s6E - tr67 * 0.5) {
+    elS7.style.display = 'block';
+    const u = prog(t, s6E, dur);
+    const inP = easeOutCubic(prog(t, s6E - tr67 * 0.45, s6E + tr67 * 0.45));
+    elS7.style.opacity = inP.toFixed(4);
+    elS7.style.zIndex = 32;
+
+    const camScale = lerp(0.92, 1.03, easeOutCubic(u));
+    const camY = lerp(28, -8, easeOutCubic(u));
+    elS7Cam.style.transform = `translate3d(0, ${camY.toFixed(1)}px, 0) scale(${camScale.toFixed(4)})`;
+    elS7Glow.style.transform = `scale(${(1 + rms * 0.16).toFixed(3)})`;
+
+    // 5-Card symmetric curved fan bloom (center arrives first, mid pair, outer pair)
+    const cIn = easeOutBack(prog(u, 0.00, 0.24));
+    const mIn = easeOutBack(prog(u, 0.10, 0.36));
+    const oIn = easeOutBack(prog(u, 0.20, 0.46));
+    const breathe = Math.sin(t * 1.4) * 3.5;
+
+    // [index 0..4]: target x, y, rotZ, scale, progress
+    const targets = [
+      { x: -455, y: 74, rot: -14.5, sc: 0.94, p: oIn },
+      { x: -258, y: 34, rot: -7.0,  sc: 0.98, p: mIn },
+      { x: 0,    y: 0,  rot: 0.0,   sc: 1.02, p: cIn },
+      { x: 258,  y: 34, rot: 7.0,   sc: 0.98, p: mIn },
+      { x: 455,  y: 74, rot: 14.5,  sc: 0.94, p: oIn },
+    ];
+    fanEls.forEach((card, i) => {
+      const cfg = targets[i];
+      const p = clamp(cfg.p, 0, 1.15);
+      const x = lerp(0, cfg.x, p);
+      const y = lerp(36, cfg.y, p) + (i === 2 ? breathe * 0.6 : breathe * (i % 2 ? -0.8 : 0.8));
+      const rot = lerp(0, cfg.rot, p) + Math.sin(t * 0.9 + i) * 0.45;
+      const sc = lerp(0.76, cfg.sc, clamp(cfg.p, 0, 1.05));
+      card.style.opacity = clamp(prog(u, i === 2 ? 0 : (Math.abs(i - 2) === 1 ? 0.09 : 0.18), 0.30), 0, 1).toFixed(3);
+      card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    });
+
+    // Finale lyric + Dynamic Island audio pill rise cleanly
+    const lyIn = easeOutCubic(prog(u, 0.32, 0.56));
+    elS7Lyric.style.opacity = lyIn.toFixed(4);
+    elS7Lyric.style.transform = `translate(-50%, ${lerp(24, 0, lyIn).toFixed(1)}px)`;
+
+    const pillIn = easeOutBack(prog(u, 0.42, 0.64));
+    elS7Pill.style.opacity = clamp(prog(u, 0.42, 0.52), 0, 1).toFixed(4);
+    elS7Pill.style.transform = `translate(-50%, ${lerp(26, 0, clamp(pillIn, 0, 1.1)).toFixed(1)}px) scale(${lerp(0.90, 1.0, pillIn).toFixed(4)})`;
+  } else {
+    elS7.style.opacity = '0';
+    elS7.style.display = 'none';
+  }
+
+  // ---- Graceful Outro Fade to Deep Velvet Black ----
+  const outroFade = easeInOutCubic(prog(t, dur - 0.95, dur));
+  elCurtain.style.opacity = outroFade.toFixed(4);
+};
+
+// Wait for all images + webfonts before signalling readiness
+window.__READY__ = false;
+Promise.all([
+  document.fonts.ready,
+  ...Array.from(document.images).map((img) =>
+    img.complete ? Promise.resolve() : new Promise((res) => { img.onload = res; img.onerror = res; })
+  ),
+]).then(() => {
+  window.seek(0);
+  window.__READY__ = true;
+});
+</script>
+</body>
+</html>
