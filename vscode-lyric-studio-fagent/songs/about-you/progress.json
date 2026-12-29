@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "song": "The 1975 - About You",
+  "slug": "the-1975-about-you",
+  "duration": 39.8,
+  "createdAt": "2026-12-15T15:27:16.754Z",
+  "stage": "scaffold",
+  "stages": {
+    "scaffold": {
+      "status": "done"
+    },
+    "lyrics": {
+      "status": "pending"
+    },
+    "choreography": {
+      "status": "pending"
+    },
+    "lint": {
+      "status": "pending"
+    },
+    "qa": {
+      "status": "pending"
+    },
+    "render": {
+      "status": "pending"
+    },
+    "tiktok": {
+      "status": "pending"
+    }
+  }
+}

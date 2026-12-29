@@ -95,4 +95,11 @@ Run the kit's `scripts/transcribe_lyrics.py` through that wrapper.
 
 - **Never `tpad` + `overlay` a still across a whole 1080p60 timeline.** Cloning the last frame and compositing a card PNG over ~40 s measured ~30 min of encoding on 4 vCPU; the same deliverable via clips finishes in minutes. Frame it as: encode the master to the delivery fps (`-vf fps=60 -c:v libx264 -preset veryfast`), encode the still as its own short clip (`-loop 1 -framerate 60 -t 2 -i card.png -f lavfi -t 2 -i anullsrc=...`), then `printf "file 'main60.mp4'\nfile 'card_clip.mp4'\n" > concat.txt` and `ffmpeg -f concat -safe 0 -i concat.txt -c copy`. The concat copies streams, so audio length must already match — pad the master's audio with `-af apad=whole_dur=<total>`.
 - **`avg_frame_rate` from the concat is fractional** (`19568640/326323`) while `r_frame_rate` stays `60/1`; that is fine for upload, but if a flat `60/1` is required re-encode once with `-fps_mode cfr -r 60`.
+- **Grain is the bitrate.** Per-frame noise on 1080p pushes CRF 17 output toward 90 MB for 80 s; a CRF 25–26 delivery pass lands ~20–30 MB.
+
+## Probe the host before committing to a length
+
+- **The published rate is a best case, not a promise.** Under host load the software-WebGL engine has measured ~0.02 fps at 1080×1920 (43 s per frame) — a 60 s clip would be 20+ hours. Render 4 frames spread across the timeline and time them before promising anything.
+- **A 2D-canvas engine is 50–100× cheaper** and is the right fallback for hybrid code→photo cuts: mock the VS Code chrome (title bar, tabs, breadcrumb, gutter, minimap, status bar, terminal) in 2D, bake photo grading once per image into an offscreen canvas, and keep per-frame work to drawImage + text.
+- **Capture the canvas, not the page.** Playwright screenshots composite through the software rasterizer and add tens of seconds per frame; `canvas.toDataURL('image/png')` right after `__seek(t)` in one `page.evaluate` reads the drawing buffer directly.
 - **When the outro lives inside the code there is nothing to overlay** — the cheapest and best-looking assembly is `fps=60` plus the opening `drawtext` stamp, then straight to `tiktok_prep.mjs`. Prefer designing the ending that needs no compositing step.

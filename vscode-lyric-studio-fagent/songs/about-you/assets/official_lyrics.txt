@@ -1,0 +1,11 @@
+=== OFFICIAL LYRICS (LRCLIB) ===
+Track: The 1975 - About You — The 1975 (327s) | synced: true
+
+[src 184.82s | clip   0.52s]  There was something 'bout you that now I can't remember
+[src 189.92s | clip   5.62s]  It's the same damn thing that made my heart surrender
+[src 194.87s | clip  10.57s]  And I miss you on a train, I miss you in the morning
+[src 200.06s | clip  15.76s]  I never know what to think about
+[src 204.44s | clip  20.14s]  I think about you (so don't let go)
+[src 209.46s | clip  25.16s]  About you (so don't let go)
+[src 214.41s | clip  30.11s]  Do you think I have forgotten
+[src 219.46s | clip  35.16s]  About you? (Don't let go)

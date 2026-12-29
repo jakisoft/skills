@@ -1,0 +1,431 @@
+{
+  "language": "en",
+  "words": [
+    {
+      "word": "Something",
+      "t0": 1.08,
+      "t1": 2.06,
+      "clamped": false
+    },
+    {
+      "word": "about",
+      "t0": 2.06,
+      "t1": 2.68,
+      "clamped": false
+    },
+    {
+      "word": "you",
+      "t0": 2.68,
+      "t1": 3.38,
+      "clamped": false
+    },
+    {
+      "word": "I",
+      "t0": 3.38,
+      "t1": 4.68,
+      "clamped": false
+    },
+    {
+      "word": "can't",
+      "t0": 4.68,
+      "t1": 5.2,
+      "clamped": false
+    },
+    {
+      "word": "remember",
+      "t0": 5.2,
+      "t1": 5.84,
+      "clamped": false
+    },
+    {
+      "word": "It's",
+      "t0": 5.84,
+      "t1": 6.42,
+      "clamped": false
+    },
+    {
+      "word": "the",
+      "t0": 6.42,
+      "t1": 6.66,
+      "clamped": false
+    },
+    {
+      "word": "same",
+      "t0": 6.66,
+      "t1": 7.06,
+      "clamped": false
+    },
+    {
+      "word": "damn",
+      "t0": 7.06,
+      "t1": 7.66,
+      "clamped": false
+    },
+    {
+      "word": "thing",
+      "t0": 7.66,
+      "t1": 8.46,
+      "clamped": false
+    },
+    {
+      "word": "you",
+      "t0": 8.46,
+      "t1": 8.92,
+      "clamped": false
+    },
+    {
+      "word": "made",
+      "t0": 8.92,
+      "t1": 9.2,
+      "clamped": false
+    },
+    {
+      "word": "My",
+      "t0": 9.2,
+      "t1": 9.78,
+      "clamped": false
+    },
+    {
+      "word": "heart's",
+      "t0": 9.78,
+      "t1": 10.26,
+      "clamped": false
+    },
+    {
+      "word": "a",
+      "t0": 10.26,
+      "t1": 10.46,
+      "clamped": false
+    },
+    {
+      "word": "wound",
+      "t0": 10.46,
+      "t1": 10.82,
+      "clamped": false
+    },
+    {
+      "word": "up",
+      "t0": 10.82,
+      "t1": 11.18,
+      "clamped": false
+    },
+    {
+      "word": "I",
+      "t0": 11.35,
+      "t1": 11.7,
+      "clamped": true
+    },
+    {
+      "word": "miss",
+      "t0": 11.7,
+      "t1": 12.04,
+      "clamped": false
+    },
+    {
+      "word": "you",
+      "t0": 12.04,
+      "t1": 12.32,
+      "clamped": false
+    },
+    {
+      "word": "on",
+      "t0": 12.32,
+      "t1": 12.7,
+      "clamped": false
+    },
+    {
+      "word": "a",
+      "t0": 12.7,
+      "t1": 12.86,
+      "clamped": false
+    },
+    {
+      "word": "train",
+      "t0": 12.86,
+      "t1": 13.36,
+      "clamped": false
+    },
+    {
+      "word": "You",
+      "t0": 13.36,
+      "t1": 14.0,
+      "clamped": false
+    },
+    {
+      "word": "miss",
+      "t0": 14.0,
+      "t1": 14.2,
+      "clamped": false
+    },
+    {
+      "word": "you",
+      "t0": 14.2,
+      "t1": 14.76,
+      "clamped": false
+    },
+    {
+      "word": "in",
+      "t0": 14.76,
+      "t1": 15.12,
+      "clamped": false
+    },
+    {
+      "word": "the",
+      "t0": 15.12,
+      "t1": 15.32,
+      "clamped": false
+    },
+    {
+      "word": "morning",
+      "t0": 15.32,
+      "t1": 15.88,
+      "clamped": false
+    },
+    {
+      "word": "I",
+      "t0": 16.19,
+      "t1": 16.54,
+      "clamped": true
+    },
+    {
+      "word": "never",
+      "t0": 16.54,
+      "t1": 17.72,
+      "clamped": false
+    },
+    {
+      "word": "know",
+      "t0": 17.72,
+      "t1": 18.36,
+      "clamped": false
+    },
+    {
+      "word": "what",
+      "t0": 18.36,
+      "t1": 18.6,
+      "clamped": false
+    },
+    {
+      "word": "to",
+      "t0": 18.6,
+      "t1": 18.76,
+      "clamped": false
+    },
+    {
+      "word": "think",
+      "t0": 18.76,
+      "t1": 19.22,
+      "clamped": false
+    },
+    {
+      "word": "about",
+      "t0": 19.22,
+      "t1": 19.86,
+      "clamped": false
+    },
+    {
+      "word": "So",
+      "t0": 19.86,
+      "t1": 20.32,
+      "clamped": false
+    },
+    {
+      "word": "think",
+      "t0": 20.32,
+      "t1": 20.68,
+      "clamped": false
+    },
+    {
+      "word": "about",
+      "t0": 20.68,
+      "t1": 21.34,
+      "clamped": false
+    },
+    {
+      "word": "It's",
+      "t0": 24.62,
+      "t1": 25.78,
+      "clamped": false
+    },
+    {
+      "word": "the",
+      "t0": 25.78,
+      "t1": 26.02,
+      "clamped": false
+    },
+    {
+      "word": "same",
+      "t0": 26.02,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "damn",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "thing",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "you",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "made",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "My",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "heart's",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "a",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "wound",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "up",
+      "t0": 26.46,
+      "t1": 26.46,
+      "clamped": false
+    },
+    {
+      "word": "I",
+      "t0": 27.03,
+      "t1": 27.38,
+      "clamped": true
+    },
+    {
+      "word": "miss",
+      "t0": 27.38,
+      "t1": 27.38,
+      "clamped": false
+    },
+    {
+      "word": "you",
+      "t0": 27.38,
+      "t1": 27.44,
+      "clamped": false
+    },
+    {
+      "word": "on",
+      "t0": 27.44,
+      "t1": 27.96,
+      "clamped": false
+    },
+    {
+      "word": "a",
+      "t0": 27.96,
+      "t1": 30.74,
+      "clamped": false
+    },
+    {
+      "word": "train",
+      "t0": 30.74,
+      "t1": 30.74,
+      "clamped": false
+    },
+    {
+      "word": "You",
+      "t0": 30.74,
+      "t1": 30.74,
+      "clamped": false
+    },
+    {
+      "word": "miss",
+      "t0": 30.74,
+      "t1": 31.44,
+      "clamped": false
+    },
+    {
+      "word": "you",
+      "t0": 31.44,
+      "t1": 31.92,
+      "clamped": false
+    },
+    {
+      "word": "in",
+      "t0": 31.92,
+      "t1": 32.02,
+      "clamped": false
+    },
+    {
+      "word": "the",
+      "t0": 32.02,
+      "t1": 32.64,
+      "clamped": false
+    },
+    {
+      "word": "morning",
+      "t0": 32.64,
+      "t1": 33.66,
+      "clamped": false
+    },
+    {
+      "word": "I",
+      "t0": 35.55,
+      "t1": 35.9,
+      "clamped": true
+    },
+    {
+      "word": "never",
+      "t0": 35.9,
+      "t1": 36.3,
+      "clamped": false
+    },
+    {
+      "word": "know",
+      "t0": 36.3,
+      "t1": 36.88,
+      "clamped": false
+    },
+    {
+      "word": "what",
+      "t0": 36.88,
+      "t1": 36.88,
+      "clamped": false
+    },
+    {
+      "word": "to",
+      "t0": 36.88,
+      "t1": 36.88,
+      "clamped": false
+    },
+    {
+      "word": "think",
+      "t0": 36.88,
+      "t1": 36.88,
+      "clamped": false
+    },
+    {
+      "word": "about",
+      "t0": 36.88,
+      "t1": 36.88,
+      "clamped": false
+    }
+  ]
+}

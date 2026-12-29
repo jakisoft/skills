@@ -7,7 +7,20 @@
 import argparse
 import json
 import sys
+import subprocess
+import numpy as np
 from faster_whisper import WhisperModel
+
+
+def ffmpeg_decode_f32(path, sr=16000):
+    # Decode through system ffmpeg instead of faster-whisper's built-in
+    # decode_audio: PyAV >= 19 removed the `metadata_errors` kwarg that
+    # faster-whisper still passes, and PyAV < 15 ships no cp312 wheel.
+    out = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr),
+         "-f", "f32le", "pipe:1"],
+        capture_output=True, check=True).stdout
+    return np.frombuffer(out, dtype=np.float32)
 
 parser = argparse.ArgumentParser(description="Word-level lyric alignment via faster-whisper")
 parser.add_argument("audio", help="Path to edit.wav")
@@ -24,7 +37,7 @@ if args.prompt.strip():
 if args.lang:
     opts["language"] = args.lang
 
-segs, info = m.transcribe(args.audio, **opts)
+segs, info = m.transcribe(ffmpeg_decode_f32(args.audio), **opts)
 print("lang", info.language, info.language_probability)
 
 all_words = []
