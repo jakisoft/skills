@@ -1,0 +1,65 @@
+{
+  "title": "Let The Games Begin",
+  "duration": 19.60,
+  "bpm": 108,
+  "audio": "./song.mp3",
+  "audio_start": 0.0,
+  "audio_fade_in": 0.05,
+  "audio_fade_out": 0.08,
+  "allow_cycle": false,
+  "photos": [
+    { "src": "./photos/01.jpg", "pos": "50% 24%" },
+    { "src": "./photos/02.jpg", "pos": "50% 22%" },
+    { "src": "./photos/03.jpg", "pos": "50% 24%" },
+    { "src": "./photos/04.jpg", "pos": "50% 26%" },
+    { "src": "./photos/05.jpg", "pos": "50% 22%" },
+    { "src": "./photos/06.jpg", "pos": "50% 22%" },
+    { "src": "./photos/07.jpg", "pos": "50% 22%" },
+    { "src": "./photos/08.jpg", "pos": "50% 24%" }
+  ],
+  "eye_photo": 2,
+  "eye_pos": "50% 36%",
+  "ui": {
+    "win95_title": "Instagram.exe",
+    "win95_filters": ["Original", "Mac '86", "Apple II", "CGA 4"],
+    "sms_carrier": "AT&T",
+    "sms_time": "9:41 AM",
+    "sms_contact": "sweetie",
+    "sms_top_bubble": "lihat mata kamu 👀",
+    "sms_bottom_bubble": "I'm feelin' the heat 🔥",
+    "arcade_stage": "STAGE 01 · 108 BPM",
+    "crt_brand": "Heldoch"
+  },
+  "lyrics": {
+    "s1": ["i", "see", "you"],
+    "s2_top": "looking",
+    "s2_line1": ["got", "that"],
+    "s2_line2": ["little", "cute", "thing"],
+    "s3": ["cuz", "in", "my", "HEART"],
+    "s4": ["LET", "THE", "GA-", "MES", "BEGIN", "START"],
+    "s5": ["lihat", "mata", "kamu"],
+    "s6": ["I'm", "feelin'", "the", "HEAT"],
+    "s7_a": ["you're", "a", "NERD"],
+    "s7_b": ["but", "I", "can't"],
+    "s7_c": ["def-", "eat"],
+    "s8a": ["cuz", "I", "CHOOSE", "YOU", "FIRST", "BABY"],
+    "s8b": ["gonna", "LOVE", "YOU", "BACK", "BABY"],
+    "s9": ["asal-", "kan", "bisa", "jaga", "HATI"],
+    "s10_intro": ["ni", "xian", "SHUO", "ai", "WO"],
+    "s10_top": ["wo", "ken ding"],
+    "s10_bot1": ["yong", "yuan"],
+    "s10_bot2": ["ai", "NI"]
+  },
+  "sfx": {
+    "enabled": true,
+    "whoosh_gain": 0.26,
+    "pop_gain": 0.30,
+    "click_gain": 0.34
+  },
+  "output": {
+    "width": 1080,
+    "height": 1350,
+    "fps": 60,
+    "crf": 16
+  }
+}

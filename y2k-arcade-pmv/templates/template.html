@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>Y2K Retro-OS & Arcade Pop-Art Kinetic PMV</title>
+<style>
+  @font-face { font-family: 'PoppinsPop'; src: url('./fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+  @font-face { font-family: 'PoppinsPop'; src: url('./fonts/Poppins-Black.ttf') format('truetype'); font-weight: 900; font-style: normal; }
+  @font-face { font-family: 'PixelPop'; src: url('./fonts/PixelifySans-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+  @font-face { font-family: 'InterUI'; src: url('./fonts/inter-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; }
+  @font-face { font-family: 'InterUI'; src: url('./fonts/inter-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+  @font-face { font-family: 'JetMono'; src: url('./fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1350px;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: 'PoppinsPop', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1350px;
+    overflow: hidden;
+    visibility: hidden;
+    will-change: transform, opacity, filter;
+  }
+
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    will-change: transform, filter;
+  }
+
+  .lyric-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  /* ===== POP-ART KINETIC STICKER TYPOGRAPHY ===== */
+  .pop-word {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'PoppinsPop', 'ArchivoPop', sans-serif;
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 14px #111318;
+    text-shadow: 0 7px 0 #111318, 0 14px 24px rgba(0,0,0,0.22);
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+
+  .pop-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 30px 12px 30px;
+    border-radius: 26px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24), inset 0 2px 0 rgba(255,255,255,0.24);
+    will-change: transform, opacity;
+  }
+
+  .pop-badge .pop-word {
+    text-shadow: 0 5px 0 #111318;
+  }
+
+  .pop-abs {
+    position: absolute;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  .sticker-3d-red {
+    color: #e11d2e;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 15px #111318;
+    text-shadow: 0 9px 0 #111318, 6px 12px 0 rgba(0,0,0,0.18);
+  }
+  .sticker-3d-gold {
+    color: #facc15;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 15px #111318;
+    text-shadow: 0 9px 0 #b91c1c, 0 15px 0 #111318;
+  }
+  .sticker-3d-white-blue {
+    color: #ffffff;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 15px #2563eb;
+    text-shadow: 0 9px 0 #1d4ed8, 0 16px 22px rgba(29,78,216,0.28);
+  }
+  .sticker-3d-crimson {
+    color: #b91c1c;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 14px #f8f2e4;
+    text-shadow: 0 8px 0 #181010, 6px 12px 0 rgba(0,0,0,0.24);
+  }
+
+  /* ===== SCENE 1: FLOATING iOS ORBIT ===== */
+  #s1 {
+    background: radial-gradient(circle at 50% 48%, #ffffff 42%, #e9edf3 100%);
+  }
+  .s1-card {
+    position: absolute;
+    left: 230px;
+    top: 255px;
+    width: 620px;
+    height: 820px;
+    border-radius: 38px;
+    overflow: hidden;
+    background: #eceff4;
+    box-shadow: 0 34px 72px rgba(15, 23, 42, 0.22), 0 8px 20px rgba(15, 23, 42, 0.10);
+  }
+  .s1-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .ios-icon {
+    position: absolute;
+    width: 82px;
+    height: 82px;
+    border-radius: 20px;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.20), 0 2px 6px rgba(0,0,0,0.10);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== SCENE 2: WINDOWS 95 INSTAGRAM.EXE ===== */
+  #s2 {
+    background: radial-gradient(circle at 50% 50%, #ffffff 55%, #eef1f5 100%);
+  }
+  .win95-window {
+    position: absolute;
+    left: 118px;
+    top: 56px;
+    width: 844px;
+    height: 1244px;
+    background: #c6c6c6;
+    border-top: 4px solid #ffffff;
+    border-left: 4px solid #ffffff;
+    border-right: 4px solid #404040;
+    border-bottom: 4px solid #404040;
+    box-shadow: 4px 4px 0 #111111, 0 28px 64px rgba(15,23,42,0.22);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    font-family: 'InterUI', sans-serif;
+  }
+  .win95-titlebar {
+    height: 46px;
+    background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 0 10px;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .win95-title-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .win95-btns {
+    display: flex;
+    gap: 5px;
+  }
+  .win95-btn-sm {
+    width: 30px;
+    height: 28px;
+    background: #c6c6c6;
+    border-top: 2px solid #fff;
+    border-left: 2px solid #fff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    color: #111;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .win95-menubar {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 14px;
+    font-size: 19px;
+    font-weight: 600;
+    color: #18181b;
+    border-bottom: 2px solid #9a9a9a;
+  }
+  .win95-menubar span u { text-decoration-thickness: 2px; }
+  .win95-toolbar {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+  }
+  .win95-pushbtn {
+    padding: 8px 26px;
+    background: #c6c6c6;
+    border-top: 3px solid #ffffff;
+    border-left: 3px solid #ffffff;
+    border-right: 3px solid #525252;
+    border-bottom: 3px solid #525252;
+    box-shadow: 2px 2px 0 #111;
+    font-size: 21px;
+    font-weight: 700;
+    color: #111;
+  }
+  .win95-viewport {
+    margin: 0 12px;
+    height: 720px;
+    border-top: 3px solid #525252;
+    border-left: 3px solid #525252;
+    border-right: 3px solid #ffffff;
+    border-bottom: 3px solid #ffffff;
+    overflow: hidden;
+    background: #18181b;
+  }
+  .win95-viewport img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .win95-filters {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 16px 14px 10px 14px;
+  }
+  .win95-fitem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .win95-flabel {
+    font-size: 17px;
+    font-weight: 700;
+    color: #18181b;
+  }
+  .win95-fthumb {
+    width: 100%;
+    height: 165px;
+    border-top: 3px solid #525252;
+    border-left: 3px solid #525252;
+    border-right: 3px solid #ffffff;
+    border-bottom: 3px solid #ffffff;
+    overflow: hidden;
+    background: #111;
+  }
+  .win95-fthumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .f-mac86 img { filter: grayscale(100%) contrast(1.38) brightness(1.04); }
+  .f-apple2 img { filter: saturate(1.35) contrast(1.18) sepia(0.18); }
+  .f-cga4 img { filter: contrast(1.22) saturate(1.55) hue-rotate(-10deg) brightness(1.06); }
+  .win95-scroll {
+    margin: 6px 14px 10px 14px;
+    height: 28px;
+    background: #dfdfdf;
+    border: 2px solid #808080;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .win95-scroll-arrow {
+    width: 28px;
+    height: 24px;
+    background: #c6c6c6;
+    border-top: 2px solid #fff;
+    border-left: 2px solid #fff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #111;
+  }
+  .win95-scroll-thumb {
+    width: 280px;
+    height: 22px;
+    background: #c6c6c6;
+    border-top: 2px solid #fff;
+    border-left: 2px solid #fff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+  }
+  .win95-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 4px 14px 4px 14px;
+  }
+  .win95-tab {
+    height: 44px;
+    background: #c6c6c6;
+    border-top: 3px solid #fff;
+    border-left: 3px solid #fff;
+    border-right: 3px solid #525252;
+    border-bottom: 3px solid #525252;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #18181b;
+  }
+  .win95-tab.active {
+    background: #dcdcdc;
+    border-bottom: 3px solid #111;
+  }
+
+  /* ===== SCENE 3: 3-PHOTO COLLAGE + HEART ===== */
+  #s3 {
+    background: radial-gradient(circle at 50% 48%, #ffffff 50%, #f1f3f7 100%);
+  }
+  .s3-photo {
+    position: absolute;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 24px 54px rgba(15,23,42,0.18);
+    background: #e5e7eb;
+  }
+  .s3-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ===== SCENE 4: GRAPHIC POSTER + PIXEL START ===== */
+  #s4 {
+    background: radial-gradient(circle at 50% 45%, #ffffff 58%, #eceff3 100%);
+  }
+  .bbox-wrap {
+    position: relative;
+    display: inline-block;
+    padding: 12px 22px;
+    border: 3px solid #3f3f46;
+  }
+  .bbox-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #ffffff;
+    border: 3px solid #27272a;
+    border-radius: 50%;
+  }
+  .bbox-handle.tl { left: -8px; top: -8px; }
+  .bbox-handle.tr { right: -8px; top: -8px; }
+  .bbox-handle.bl { left: -8px; bottom: -8px; }
+  .bbox-handle.br { right: -8px; bottom: -8px; }
+
+  .pixel-start-btn {
+    position: relative;
+    width: 500px;
+    height: 176px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== SCENE 5: TILTED EYE-STRIP CROP ===== */
+  #s5 {
+    background: radial-gradient(circle at 50% 50%, #ffffff 60%, #edf0f5 100%);
+  }
+  .eye-strip-wrap {
+    position: absolute;
+    left: -60px;
+    top: 560px;
+    width: 1200px;
+    height: 430px;
+    transform: rotate(-2.8deg);
+    overflow: hidden;
+    background: #18181b;
+    box-shadow: 0 26px 64px rgba(15, 23, 42, 0.24), 0 -4px 16px rgba(15,23,42,0.08);
+  }
+  .eye-strip-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform-origin: center center;
+  }
+  .s5-pill-bar {
+    position: absolute;
+    left: 52px;
+    top: 432px;
+    transform: rotate(-2.8deg);
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    padding: 16px 36px 20px 36px;
+    border-radius: 26px;
+    background: #1f2d42;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+  }
+  .s5-pill-word {
+    font-family: 'PoppinsPop', sans-serif;
+    font-weight: 900;
+    font-size: 82px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    will-change: transform, opacity;
+  }
+  .s5-pill-word.accent { color: #fb923c; }
+
+  /* ===== SCENE 6: CLASSIC iOS 6 SMS CHAT ===== */
+  #s6 {
+    background: radial-gradient(circle at 50% 50%, #f7f9fc 50%, #dce3ed 100%);
+  }
+  .ios6-phone {
+    position: absolute;
+    left: 88px;
+    top: 46px;
+    width: 904px;
+    height: 1262px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #dbe2ed;
+    box-shadow: 0 32px 72px rgba(15, 23, 42, 0.26), 0 0 0 3px rgba(100,116,139,0.28);
+    display: flex;
+    flex-direction: column;
+    font-family: 'InterUI', sans-serif;
+  }
+  .ios6-status {
+    height: 44px;
+    background: linear-gradient(180deg, #b8c6d8 0%, #8ea2ba 100%);
+    color: #111827;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    font-size: 20px;
+    font-weight: 700;
+    border-bottom: 1px solid #6b809a;
+  }
+  .ios6-nav {
+    height: 92px;
+    background: linear-gradient(180deg, #a6bdd6 0%, #7492b5 49%, #5d7da4 51%, #6888ae 100%);
+    border-top: 1px solid rgba(255,255,255,0.55);
+    border-bottom: 2px solid #3c5472;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    color: #ffffff;
+    text-shadow: 0 -2px 0 rgba(0,0,0,0.42);
+  }
+  .ios6-nav-btn {
+    padding: 10px 22px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #7794b7 0%, #4b6a90 50%, #3d5d84 100%);
+    border: 2px solid #2f4868;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 1px 0 rgba(255,255,255,0.3);
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .ios6-nav-title {
+    font-size: 36px;
+    font-weight: 700;
+  }
+  .ios6-body {
+    flex: 1;
+    padding: 36px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 14px, transparent 14px 28px);
+  }
+  .ios6-bubble-out {
+    align-self: flex-end;
+    max-width: 74%;
+    padding: 20px 30px;
+    border-radius: 34px;
+    background: linear-gradient(180deg, #b5ef57 0%, #86d827 52%, #6ec514 100%);
+    border: 2px solid #59a010;
+    box-shadow: inset 0 3px 6px rgba(255,255,255,0.72), 0 5px 12px rgba(0,0,0,0.16);
+    color: #111827;
+    font-size: 30px;
+    font-weight: 700;
+    position: relative;
+  }
+  .ios6-bubble-out::after {
+    content: '';
+    position: absolute;
+    right: -12px;
+    bottom: 10px;
+    width: 24px;
+    height: 24px;
+    background: #77cc19;
+    border-bottom-left-radius: 16px;
+    transform: rotate(-32deg);
+    z-index: -1;
+  }
+  .ios6-photo-msg {
+    align-self: flex-start;
+    width: 455px;
+    height: 550px;
+    border-radius: 30px;
+    overflow: hidden;
+    border: 6px solid #f4f7fb;
+    box-shadow: 0 12px 26px rgba(15,23,42,0.22);
+    background: #e2e8f0;
+  }
+  .ios6-photo-msg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ios6-inputbar {
+    height: 98px;
+    background: linear-gradient(180deg, #e2e7ee 0%, #c1cad6 100%);
+    border-top: 2px solid #9aa6b8;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+  }
+  .ios6-field {
+    flex: 1;
+    height: 60px;
+    border-radius: 30px;
+    background: #ffffff;
+    border: 2px solid #9aa6b8;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.14);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    color: #94a3b8;
+    font-size: 26px;
+    font-weight: 600;
+  }
+  .ios6-send {
+    padding: 12px 26px;
+    border-radius: 26px;
+    background: linear-gradient(180deg, #63a4f7 0%, #2a70d8 52%, #1d5ec2 100%);
+    border: 2px solid #16499c;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.45);
+  }
+
+  /* ===== SCENE 7: RETRO ARCADE CABINET ===== */
+  #s7 {
+    background: #0a0a0d;
+  }
+  .arcade-marquee {
+    position: absolute;
+    left: 0; top: 0; width: 1080px; height: 240px;
+    background: linear-gradient(180deg, #070709 0%, #141418 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    box-shadow: 0 18px 38px rgba(0,0,0,0.75);
+  }
+  .arcade-hud {
+    padding: 16px 42px;
+    border: 2.5px solid #4ade80;
+    border-radius: 6px;
+    background: rgba(10, 26, 16, 0.85);
+    color: #86efac;
+    font-family: 'JetMono', monospace;
+    font-size: 26px;
+    letter-spacing: 0.14em;
+    box-shadow: 0 0 22px rgba(74, 222, 128, 0.28), inset 0 0 14px rgba(74, 222, 128, 0.16);
+  }
+  .arcade-crt-frame {
+    position: absolute;
+    left: 118px;
+    top: 292px;
+    width: 844px;
+    height: 676px;
+    border-radius: 62px;
+    overflow: hidden;
+    background: #0b0c10;
+    box-shadow:
+      inset 0 0 0 16px #17171b,
+      0 0 0 10px #2b0909,
+      0 20px 55px rgba(0,0,0,0.85);
+    z-index: 5;
+  }
+  .arcade-crt-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    will-change: filter, transform;
+  }
+  .arcade-scanlines {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(180deg, rgba(0,0,0,0.22) 0 3px, rgba(255,255,255,0.03) 3px 6px),
+      radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(0,0,0,0.68) 100%);
+    pointer-events: none;
+    z-index: 8;
+  }
+  .arcade-hearts {
+    position: absolute;
+    left: 158px;
+    top: 318px;
+    display: flex;
+    gap: 10px;
+    z-index: 14;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55));
+  }
+
+  /* ===== SCENE 8: POP-ART SUNBURSTS ===== */
+  #s8a, #s8b { background: #f3ead8; }
+  .sunburst-spin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2200px;
+    height: 2200px;
+    margin-left: -1100px;
+    margin-top: -1100px;
+    will-change: transform;
+  }
+  .sunburst-8a {
+    background: repeating-conic-gradient(
+      from 0deg,
+      #4f8f96 0deg 10deg,
+      #f3ead8 10deg 20deg,
+      #d95338 20deg 30deg,
+      #f3ead8 30deg 40deg
+    );
+  }
+  .sunburst-8b {
+    background: repeating-conic-gradient(
+      from 0deg,
+      #ebd9a0 0deg 11.25deg,
+      #f9f3e0 11.25deg 22.5deg
+    );
+  }
+  .sunburst-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 36%, rgba(30,22,16,0.22) 100%);
+    pointer-events: none;
+  }
+  .retro-card {
+    position: absolute;
+    left: 175px;
+    top: 205px;
+    width: 730px;
+    height: 940px;
+    background: #fbf7ee;
+    border-radius: 34px;
+    padding: 18px;
+    box-shadow: 0 28px 64px rgba(18, 12, 10, 0.34);
+  }
+  .retro-card-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 4px solid #18181b;
+    background: #18181b;
+  }
+  .retro-card-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .s8a-sash {
+    position: absolute;
+    left: -140px;
+    top: 560px;
+    width: 1360px;
+    height: 220px;
+    background: linear-gradient(180deg, #f3c442 0%, #dfa624 100%);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.26);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+  }
+  .s8b-stripe-top {
+    position: absolute;
+    left: -120px; top: -40px; width: 1320px; height: 260px;
+    background: #9f2521;
+    border-bottom: 10px solid #fbf7ee;
+    box-shadow: 0 10px 0 #7f1d1d, 0 18px 34px rgba(0,0,0,0.28);
+    transform: rotate(-3.5deg);
+    z-index: 4;
+  }
+  .s8b-stripe-bot {
+    position: absolute;
+    left: -120px; bottom: -40px; width: 1320px; height: 230px;
+    background: #9f2521;
+    border-top: 10px solid #fbf7ee;
+    box-shadow: 0 -10px 0 #7f1d1d, 0 -18px 34px rgba(0,0,0,0.28);
+    transform: rotate(-6.5deg);
+    z-index: 4;
+  }
+
+  /* ===== SCENE 9: DREAMCORE SKY POLAROID ===== */
+  #s9 {
+    background: linear-gradient(180deg, #4f9be8 0%, #7ec0f7 44%, #bce0fd 68%, #9ad66f 74%, #6db33f 100%);
+  }
+  .aero-polaroid {
+    position: absolute;
+    left: 168px;
+    top: 295px;
+    width: 744px;
+    height: 896px;
+    background: linear-gradient(180deg, #ffffff 0%, #f3f6fa 100%);
+    border-radius: 16px;
+    padding: 58px 34px 104px 34px;
+    box-shadow: 0 34px 72px rgba(15, 45, 75, 0.30), 0 0 0 2px rgba(255,255,255,0.85);
+    z-index: 8;
+  }
+  .aero-win-icons {
+    position: absolute;
+    right: 26px;
+    top: 18px;
+    display: flex;
+    gap: 16px;
+    color: #94a3b8;
+    font-family: 'InterUI', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .aero-photo-slot {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #dbeafe;
+  }
+  .aero-photo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ===== SCENE 10: VINTAGE BEIGE CRT IN WILDFLOWER FIELD ===== */
+  #s10 {
+    background: linear-gradient(180deg, #4b95cf 0%, #79b8e6 38%, #badcf3 58%, #3c6e2f 63%, #264d1d 100%);
+  }
+  .crt-monitor {
+    position: absolute;
+    left: 112px;
+    top: 248px;
+    width: 856px;
+    height: 844px;
+    border-radius: 26px;
+    background: linear-gradient(155deg, #f0ede2 0%, #ddd8c8 58%, #c7c1ae 100%);
+    box-shadow:
+      inset 5px 5px 0 rgba(255,255,255,0.75),
+      inset -6px -8px 0 rgba(130,124,106,0.55),
+      0 36px 76px rgba(10, 26, 12, 0.55);
+    z-index: 8;
+  }
+  .crt-brand {
+    position: absolute;
+    left: 48px;
+    top: 32px;
+    font-family: 'InterUI', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #5b584f;
+    letter-spacing: 0.03em;
+  }
+  .crt-bezel-inset {
+    position: absolute;
+    left: 68px;
+    top: 84px;
+    width: 720px;
+    height: 642px;
+    border-radius: 26px;
+    background: #1c1d1f;
+    padding: 18px;
+    box-shadow:
+      inset 6px 8px 18px rgba(0,0,0,0.85),
+      inset -4px -4px 10px rgba(255,255,255,0.12),
+      0 3px 0 rgba(255,255,255,0.65);
+  }
+  .crt-screen-glass {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #111;
+  }
+  .crt-screen-glass img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .crt-screen-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.11) 0%, transparent 38%, rgba(0,0,0,0.22) 100%),
+      repeating-linear-gradient(180deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 5px);
+    pointer-events: none;
+  }
+  .crt-power-panel {
+    position: absolute;
+    right: 68px;
+    bottom: 34px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .crt-power-btn {
+    width: 62px;
+    height: 30px;
+    border-radius: 5px;
+    background: #d5d0c0;
+    border-top: 2px solid #96907f;
+    border-left: 2px solid #96907f;
+    border-right: 2px solid #f7f4eb;
+    border-bottom: 2px solid #f7f4eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetMono', monospace;
+    font-size: 13px;
+    color: #5b584f;
+  }
+  .crt-led {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 10px #4ade80;
+  }
+  .crt-stand {
+    position: absolute;
+    left: 268px;
+    top: 1084px;
+    width: 544px;
+    height: 92px;
+    background: linear-gradient(180deg, #b8b29f 0%, #8f8978 100%);
+    clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+    z-index: 6;
+  }
+
+  /* White flash overlay */
+  #flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 90;
+  }
+</style>
+</head>
+<body>
+
+<!-- Reusable SVG Filters for Authentic Directional Motion Blur -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="mb-x" x="-20%" y="-5%" width="140%" height="110%">
+      <feGaussianBlur id="mb-x-val" in="SourceGraphic" stdDeviation="0 0" />
+    </filter>
+    <filter id="mb-y" x="-5%" y="-20%" width="110%" height="140%">
+      <feGaussianBlur id="mb-y-val" in="SourceGraphic" stdDeviation="0 0" />
+    </filter>
+  </defs>
+</svg>
+
+<div id="stage">
+
+  <!-- ==================== SCENE 1: FLOATING iOS ORBIT ==================== -->
+  <div id="s1" class="scene">
+    <div id="s1-bg" class="scene-bg">
+      <div id="s1-orbit-ring"></div>
+      <div class="s1-card" id="s1-card"><img id="img-s1" /></div>
+    </div>
+    <div class="lyric-layer">
+      <div id="s1-exclaim" class="pop-abs" style="left:780px; top:275px;"></div>
+      <div id="s1-row" class="pop-abs" style="left:540px; top:660px; display:flex; align-items:center; gap:14px;">
+        <div id="s1-w0" class="pop-badge" style="background:#2563eb; transform:rotate(-3deg);"><span class="pop-word" style="font-size:112px;">i</span></div>
+        <div id="s1-w1" class="pop-badge" style="background:#2563eb; transform:rotate(2deg);"><span class="pop-word" style="font-size:112px;">see</span></div>
+        <div id="s1-w2" class="pop-badge" style="background:#2563eb; transform:rotate(-2deg);"><span class="pop-word" style="font-size:112px; color:#facc15;">you</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 2: WINDOWS 95 INSTAGRAM.EXE ==================== -->
+  <div id="s2" class="scene">
+    <div id="s2-bg" class="scene-bg">
+      <!-- Subtle faded iOS icons behind Win95 window -->
+      <div id="s2-bg-icons" style="opacity:0.28;"></div>
+      <div class="win95-window" id="s2-win">
+        <div class="win95-titlebar">
+          <div class="win95-title-left">
+            <svg width="26" height="26" viewBox="0 0 28 28">
+              <defs><linearGradient id="ig-mini" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>
+              <rect x="2" y="2" width="24" height="24" rx="6" fill="url(#ig-mini)" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="14" cy="14" r="5.5" fill="none" stroke="#fff" stroke-width="2.2"/>
+              <circle cx="20.5" cy="7.5" r="1.6" fill="#fff"/>
+            </svg>
+            <span id="ui-win95-title">Instagram.exe</span>
+          </div>
+          <div class="win95-btns">
+            <div class="win95-btn-sm">_</div>
+            <div class="win95-btn-sm">□</div>
+            <div class="win95-btn-sm">×</div>
+          </div>
+        </div>
+        <div class="win95-menubar">
+          <span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>O</u>ptions</span><span><u>H</u>elp</span>
+        </div>
+        <div class="win95-toolbar">
+          <div class="win95-pushbtn">Back</div>
+          <svg width="42" height="42" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="8" fill="#18181b"/>
+            <path d="M21 13 A8 8 0 0 1 21 29 Z" fill="#ffffff"/>
+            <circle cx="21" cy="21" r="8" fill="none" stroke="#18181b" stroke-width="2.5"/>
+            <g stroke="#18181b" stroke-width="2.8" stroke-linecap="round">
+              <line x1="21" y1="3" x2="21" y2="8"/><line x1="21" y1="34" x2="21" y2="39"/>
+              <line x1="3" y1="21" x2="8" y2="21"/><line x1="34" y1="21" x2="39" y2="21"/>
+              <line x1="8" y1="8" x2="12" y2="12"/><line x1="30" y1="30" x2="34" y2="34"/>
+              <line x1="34" y1="8" x2="30" y2="12"/><line x1="12" y1="30" x2="8" y2="34"/>
+            </g>
+          </svg>
+          <div class="win95-pushbtn">Next</div>
+        </div>
+        <div class="win95-viewport"><img id="img-s2-main" /></div>
+        <div class="win95-filters">
+          <div class="win95-fitem"><div class="win95-flabel" id="ui-f0">Original</div><div class="win95-fthumb"><img id="img-s2-f0"/></div></div>
+          <div class="win95-fitem"><div class="win95-flabel" id="ui-f1">Mac '86</div><div class="win95-fthumb f-mac86"><img id="img-s2-f1"/></div></div>
+          <div class="win95-fitem"><div class="win95-flabel" id="ui-f2">Apple II</div><div class="win95-fthumb f-apple2"><img id="img-s2-f2"/></div></div>
+          <div class="win95-fitem"><div class="win95-flabel" id="ui-f3">CGA 4</div><div class="win95-fthumb f-cga4"><img id="img-s2-f3"/></div></div>
+        </div>
+        <div class="win95-scroll">
+          <div class="win95-scroll-arrow">◄</div>
+          <div class="win95-scroll-thumb"></div>
+          <div class="win95-scroll-arrow">►</div>
+        </div>
+        <div class="win95-tabs">
+          <div class="win95-tab active">Filter</div>
+          <div class="win95-tab">Edit</div>
+        </div>
+      </div>
+    </div>
+    <div class="lyric-layer">
+      <!-- "looking" bright green top badge -->
+      <div id="s2-top" class="pop-abs pop-badge" style="left:540px; top:195px; background:#22c55e;">
+        <span class="pop-word" id="txt-s2-top" style="font-size:102px;">looking</span>
+      </div>
+      <!-- "got that" + bouncing blue dot -->
+      <div id="s2-l1" class="pop-abs" style="left:540px; top:665px; display:flex; align-items:center; gap:14px;">
+        <div id="s2-l1-w0" class="pop-badge" style="background:#2563eb; transform:rotate(-3deg);"><span class="pop-word" style="font-size:102px;">got</span></div>
+        <div id="s2-l1-w1" class="pop-badge" style="background:#2563eb; transform:rotate(2deg);"><span class="pop-word" style="font-size:102px; color:#facc15;">that</span></div>
+      </div>
+      <div id="s2-dot" class="pop-abs" style="left:540px; top:845px; width:46px; height:46px; border-radius:50%; background:#2563eb; border:6px solid #111318; box-shadow:0 6px 14px rgba(0,0,0,0.25);"></div>
+      <!-- "little cute" + "thing" -->
+      <div id="s2-l2-top" class="pop-abs" style="left:540px; top:590px; display:flex; align-items:center; gap:14px;">
+        <div id="s2-l2-w0" class="pop-badge" style="background:#18181b; transform:rotate(-3deg);"><span class="pop-word" style="font-size:94px;">little</span></div>
+        <div id="s2-l2-w1" class="pop-badge" style="background:#facc15; transform:rotate(4deg);"><span class="pop-word" style="font-size:94px; color:#18181b; -webkit-text-stroke:6px #18181b; text-shadow:none;">cute</span></div>
+      </div>
+      <div id="s2-l2-w2" class="pop-abs pop-badge" style="left:540px; top:770px; background:#2563eb;">
+        <span class="pop-word" style="font-size:106px;">thing</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 3: 3-PHOTO COLLAGE + HEART ==================== -->
+  <div id="s3" class="scene">
+    <div id="s3-bg" class="scene-bg">
+      <div class="s3-photo" style="left:36px; top:112px; width:440px; height:670px; transform:rotate(-4deg);"><img id="img-s3-a"/></div>
+      <div class="s3-photo" style="left:28px; top:865px; width:390px; height:520px; transform:rotate(3deg);"><img id="img-s3-b"/></div>
+      <div class="s3-photo" style="left:452px; top:188px; width:600px; height:890px; transform:rotate(2deg);"><img id="img-s3-c"/></div>
+    </div>
+    <div class="lyric-layer">
+      <!-- Hand-drawn animated SVG red heart outline -->
+      <svg id="s3-heart-svg" width="760" height="720" viewBox="0 0 760 720" style="position:absolute; left:160px; top:275px; overflow:visible;">
+        <path id="s3-heart-path"
+          d="M 380 185 C 330 65, 110 72, 102 250 C 95 405, 255 520, 380 618 C 515 516, 668 398, 658 242 C 648 74, 435 68, 380 185 Z"
+          fill="none" stroke="#e11d2e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"
+          style="filter:drop-shadow(0 8px 16px rgba(225,29,46,0.28));" />
+      </svg>
+      <div id="s3-top-row" class="pop-abs" style="left:540px; top:548px; display:flex; align-items:center; gap:20px;">
+        <div id="s3-w0" class="pop-badge" style="background:#ef4444; transform:rotate(-4deg);"><span class="pop-word" style="font-size:94px;">cuz</span></div>
+        <span id="s3-w1" class="pop-word" style="font-size:96px;">in</span>
+        <span id="s3-w2" class="pop-word" style="font-size:96px;">my</span>
+      </div>
+      <div id="s3-w3" class="pop-abs" style="left:540px; top:718px;">
+        <span class="pop-word sticker-3d-red" style="font-size:150px; letter-spacing:-0.03em;">HEART</span>
+      </div>
+      <div id="s3-pxheart" class="pop-abs" style="left:540px; top:965px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 4: GRAPHIC POSTER + PIXEL START ==================== -->
+  <div id="s4" class="scene">
+    <div id="s4-bg" class="scene-bg"></div>
+    <div class="lyric-layer">
+      <!-- Top row: LET (in vector bounding box) + GA- -->
+      <div id="s4-let-box" class="pop-abs" style="left:358px; top:345px;">
+        <div class="bbox-wrap">
+          <div class="bbox-handle tl"></div><div class="bbox-handle tr"></div>
+          <div class="bbox-handle bl"></div><div class="bbox-handle br"></div>
+          <span class="pop-word" id="txt-s4-0" style="font-size:136px; color:#65a30d; -webkit-text-stroke:12px #111318;">LET</span>
+        </div>
+        <div id="s4-cursor1" style="position:absolute; right:2px; bottom:-14px;"></div>
+      </div>
+
+      <div id="s4-the" class="pop-abs" style="left:368px; top:518px;">
+        <span class="pop-word" id="txt-s4-1" style="font-size:136px; color:#dc2626; -webkit-text-stroke:12px #111318;">THE</span>
+      </div>
+
+      <div id="s4-ga" class="pop-abs" style="left:705px; top:354px;">
+        <span class="pop-word" id="txt-s4-2" style="font-size:140px; color:#eab308; -webkit-text-stroke:12px #111318;">GA-</span>
+      </div>
+
+      <div id="s4-mes" class="pop-abs" style="left:724px; top:518px;">
+        <span class="pop-word" id="txt-s4-3" style="font-size:140px; color:#65a30d; -webkit-text-stroke:12px #111318;">MES</span>
+      </div>
+
+      <div id="s4-begin" class="pop-abs pop-badge" style="left:540px; top:698px; background:#65a30d; padding:14px 56px 18px 56px; border-radius:26px;">
+        <span class="pop-word" id="txt-s4-4" style="font-size:146px; letter-spacing:0.01em;">BEGIN</span>
+      </div>
+
+      <!-- 3D Stepped Pixel START Button -->
+      <div id="s4-start-wrap" class="pop-abs" style="left:540px; top:968px;">
+        <div class="pixel-start-btn" id="s4-start-btn">
+          <svg width="510" height="190" viewBox="0 0 510 190" shape-rendering="crispEdges">
+            <!-- Black outer stepped pixel frame -->
+            <rect x="30" y="0" width="450" height="190" fill="#18181b"/>
+            <rect x="15" y="15" width="480" height="160" fill="#18181b"/>
+            <rect x="0" y="30" width="510" height="130" fill="#18181b"/>
+            <!-- Dark olive bottom 3D bevel -->
+            <rect x="30" y="15" width="450" height="160" fill="#4d7c0f"/>
+            <rect x="15" y="30" width="480" height="130" fill="#4d7c0f"/>
+            <!-- Main vibrant green button face -->
+            <rect x="30" y="15" width="450" height="136" fill="#65a30d"/>
+            <rect x="15" y="30" width="480" height="106" fill="#65a30d"/>
+            <!-- Top bright pixel highlight strip -->
+            <rect x="30" y="15" width="450" height="14" fill="#a3e635"/>
+            <rect x="15" y="30" width="15" height="14" fill="#a3e635"/>
+            <rect x="480" y="30" width="15" height="14" fill="#a3e635"/>
+            <!-- Inner shadow detail -->
+            <rect x="30" y="140" width="450" height="12" fill="#3f6212"/>
+          </svg>
+          <span id="txt-s4-5" style="position:absolute; top:38px; font-family:'PixelPop',monospace; font-size:108px; color:#ffffff; letter-spacing:0.06em; text-shadow:0 7px 0 #365314;">START</span>
+        </div>
+        <div id="s4-cursor2" style="position:absolute; left:295px; top:112px; will-change:transform;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 5: TILTED EYE-STRIP CROP ==================== -->
+  <div id="s5" class="scene">
+    <div id="s5-bg" class="scene-bg">
+      <div class="eye-strip-wrap">
+        <img id="img-s5-eye" />
+      </div>
+    </div>
+    <div class="lyric-layer">
+      <div class="s5-pill-bar" id="s5-pill">
+        <span class="s5-pill-word" id="s5-w0">lihat</span>
+        <span class="s5-pill-word accent" id="s5-w1">mata</span>
+        <span class="s5-pill-word" id="s5-w2">kamu</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 6: CLASSIC iOS 6 SMS CHAT ==================== -->
+  <div id="s6" class="scene">
+    <div id="s6-bg" class="scene-bg">
+      <div class="ios6-phone" id="s6-phone">
+        <div class="ios6-status">
+          <span id="ui-sms-carrier">•••○○ AT&T</span>
+          <span id="ui-sms-time">9:41 AM</span>
+          <span>100% 🔋</span>
+        </div>
+        <div class="ios6-nav">
+          <div class="ios6-nav-btn">◄ Messages</div>
+          <div class="ios6-nav-title" id="ui-sms-contact">sweetie</div>
+          <div class="ios6-nav-btn">Edit</div>
+        </div>
+        <div class="ios6-body">
+          <div class="ios6-bubble-out" id="ui-sms-top">lihat mata kamu 👀</div>
+          <div class="ios6-photo-msg"><img id="img-s6-msg"/></div>
+          <div class="ios6-bubble-out" id="s6-bub2">I'm feelin' the heat 🔥</div>
+        </div>
+        <div class="ios6-inputbar">
+          <div style="font-size:38px;">📷</div>
+          <div class="ios6-field">Text Message</div>
+          <div class="ios6-send">Send</div>
+        </div>
+      </div>
+    </div>
+    <div class="lyric-layer">
+      <div id="s6-l1" class="pop-abs" style="left:540px; top:595px; display:flex; align-items:center; gap:18px;">
+        <div id="s6-w0" class="pop-badge" style="background:#64748b; transform:rotate(-3deg);"><span class="pop-word" style="font-size:94px;">I'm</span></div>
+        <div id="s6-w1" class="pop-badge" style="background:#64748b; transform:rotate(2deg);"><span class="pop-word" style="font-size:94px;">feelin'</span></div>
+      </div>
+      <div id="s6-l2" class="pop-abs" style="left:540px; top:795px; display:flex; align-items:center; gap:16px;">
+        <div id="s6-w2" class="pop-badge" style="background:#f87171; transform:rotate(-2deg);"><span class="pop-word" style="font-size:98px;">the</span></div>
+        <div id="s6-w3" class="pop-badge" style="background:#f87171; transform:rotate(3deg);"><span class="pop-word" style="font-size:108px; color:#fde047;">HEAT</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 7: RETRO ARCADE CABINET ==================== -->
+  <div id="s7" class="scene">
+    <div id="s7-bg" class="scene-bg">
+      <!-- Top Marquee -->
+      <div class="arcade-marquee">
+        <div class="arcade-hud" id="ui-arcade-stage">STAGE 01 · 108 BPM</div>
+      </div>
+
+      <!-- Arcade Side Walls & Neon Green Wireframe Panels + Red Control Deck (Crisp Full-Stage SVG) -->
+      <svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute; inset:0; z-index:4;">
+        <defs>
+          <linearGradient id="cab-red-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ef4444"/><stop offset="65%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+          <linearGradient id="cab-red-r" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ef4444"/><stop offset="65%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+          <linearGradient id="deck-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dc2626"/><stop offset="55%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+          <linearGradient id="deck-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#450a0a"/></linearGradient>
+          <radialGradient id="joy-ball" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ff8585"/><stop offset="45%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient>
+        </defs>
+        <!-- Left & right neon-green grid side alcoves -->
+        <polygon points="0,190 112,265 112,1020 0,1080" fill="#14532d"/>
+        <polygon points="1080,190 968,265 968,1020 1080,1080" fill="#14532d"/>
+        <!-- Neon green horizontal grid stripes -->
+        <g stroke="#22c55e" stroke-width="5" opacity="0.72">
+          <line x1="0" y1="290" x2="108" y2="330"/><line x1="0" y1="390" x2="108" y2="420"/>
+          <line x1="0" y1="490" x2="108" y2="510"/><line x1="0" y1="590" x2="108" y2="600"/>
+          <line x1="0" y1="690" x2="108" y2="690"/><line x1="0" y1="790" x2="108" y2="780"/>
+          <line x1="0" y1="890" x2="108" y2="870"/>
+          <line x1="1080" y1="290" x2="972" y2="330"/><line x1="1080" y1="390" x2="972" y2="420"/>
+          <line x1="1080" y1="490" x2="972" y2="510"/><line x1="1080" y1="590" x2="972" y2="600"/>
+          <line x1="1080" y1="690" x2="972" y2="690"/><line x1="1080" y1="790" x2="972" y2="780"/>
+          <line x1="1080" y1="890" x2="972" y2="870"/>
+        </g>
+        <!-- Thick red cabinet bevel pillars with yellow T-molding trim -->
+        <polygon points="48,220 128,265 128,1010 38,1065" fill="url(#cab-red-l)"/>
+        <polygon points="1032,220 952,265 952,1010 1042,1065" fill="url(#cab-red-r)"/>
+        <polyline points="48,220 38,1065" fill="none" stroke="#facc15" stroke-width="8"/>
+        <polyline points="1032,220 1042,1065" fill="none" stroke="#facc15" stroke-width="8"/>
+
+        <!-- Bottom 3D Perspective Red Arcade Control Deck -->
+        <polygon points="0,1045 1080,1045 1080,1225 0,1225" fill="url(#deck-top)"/>
+        <rect x="0" y="1225" width="1080" height="125" fill="url(#deck-front)"/>
+        <line x1="0" y1="1048" x2="1080" y2="1048" stroke="#f87171" stroke-width="6" opacity="0.65"/>
+        <line x1="0" y1="1225" x2="1080" y2="1225" stroke="#450a0a" stroke-width="8"/>
+      </svg>
+
+      <!-- Curved CRT TV Viewport -->
+      <div class="arcade-crt-frame">
+        <img id="img-s7-crt" class="arcade-crt-img" />
+        <div class="arcade-scanlines"></div>
+      </div>
+
+      <!-- 3 Pixel HP Hearts Top-Left of CRT -->
+      <div class="arcade-hearts" id="s7-hearts"></div>
+
+      <!-- Interactive Joysticks & Colorful Convex Arcade Buttons Overlay -->
+      <svg id="s7-controls" width="1080" height="360" viewBox="0 0 1080 360" style="position:absolute; left:0; bottom:0; z-index:12;">
+        <!-- Left Joystick -->
+        <g id="joy-left" transform="translate(175, 128)">
+          <ellipse cx="0" cy="24" rx="52" ry="18" fill="#111"/>
+          <ellipse cx="0" cy="20" rx="44" ry="14" fill="#27272a"/>
+          <rect x="-7" y="-58" width="14" height="78" rx="6" fill="#d4d4d8" stroke="#52525b" stroke-width="2"/>
+          <circle cx="0" cy="-64" r="34" fill="url(#joy-ball)"/>
+          <ellipse cx="-10" cy="-76" rx="10" ry="6" fill="rgba(255,255,255,0.45)" transform="rotate(-24 -10 -76)"/>
+        </g>
+        <!-- Left Player 6 Colorful Arcade Buttons -->
+        <g transform="translate(310, 118)">
+          <ellipse cx="0" cy="14" rx="30" ry="13" fill="#18181b"/><ellipse cx="0" cy="8" rx="26" ry="11" fill="#eab308"/>
+          <ellipse cx="70" cy="14" rx="30" ry="13" fill="#18181b"/><ellipse cx="70" cy="8" rx="26" ry="11" fill="#3b82f6"/>
+          <ellipse cx="140" cy="14" rx="30" ry="13" fill="#18181b"/><ellipse cx="140" cy="8" rx="26" ry="11" fill="#22c55e"/>
+          <ellipse cx="14" cy="48" rx="30" ry="13" fill="#18181b"/><ellipse cx="14" cy="42" rx="26" ry="11" fill="#ef4444"/>
+          <ellipse cx="84" cy="48" rx="30" ry="13" fill="#18181b"/><ellipse cx="84" cy="42" rx="26" ry="11" fill="#facc15"/>
+          <ellipse cx="154" cy="48" rx="30" ry="13" fill="#18181b"/><ellipse cx="154" cy="42" rx="26" ry="11" fill="#38bdf8"/>
+        </g>
+        <!-- Right Joystick -->
+        <g id="joy-right" transform="translate(650, 128)">
+          <ellipse cx="0" cy="24" rx="52" ry="18" fill="#111"/>
+          <ellipse cx="0" cy="20" rx="44" ry="14" fill="#27272a"/>
+          <rect x="-7" y="-58" width="14" height="78" rx="6" fill="#d4d4d8" stroke="#52525b" stroke-width="2"/>
+          <circle cx="0" cy="-64" r="34" fill="url(#joy-ball)"/>
+          <ellipse cx="-10" cy="-76" rx="10" ry="6" fill="rgba(255,255,255,0.45)" transform="rotate(-24 -10 -76)"/>
+        </g>
+        <!-- Right Player 6 Colorful Arcade Buttons -->
+        <g transform="translate(778, 118)">
+          <ellipse cx="0" cy="14" rx="30" ry="13" fill="#18181b"/><ellipse cx="0" cy="8" rx="26" ry="11" fill="#facc15"/>
+          <ellipse cx="70" cy="14" rx="30" ry="13" fill="#18181b"/><ellipse cx="70" cy="8" rx="26" ry="11" fill="#3b82f6"/>
+          <ellipse cx="140" cy="14" rx="30" ry="13" fill="#18181b"/><ellipse cx="140" cy="8" rx="26" ry="11" fill="#ef4444"/>
+          <ellipse cx="14" cy="48" rx="30" ry="13" fill="#18181b"/><ellipse cx="14" cy="42" rx="26" ry="11" fill="#22c55e"/>
+          <ellipse cx="84" cy="48" rx="30" ry="13" fill="#18181b"/><ellipse cx="84" cy="42" rx="26" ry="11" fill="#eab308"/>
+          <ellipse cx="154" cy="48" rx="30" ry="13" fill="#18181b"/><ellipse cx="154" cy="42" rx="26" ry="11" fill="#60a5fa"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="lyric-layer">
+      <!-- Beat 7A: you're a NERD !? -->
+      <div id="s7-g1" class="pop-abs" style="left:540px; top:635px; width:820px; text-align:center;">
+        <div style="display:flex; align-items:center; justify-content:center; gap:26px;">
+          <span id="s7-w0" class="pop-word" style="font-size:112px; color:#facc15; transform:rotate(-5deg);">you're</span>
+          <div id="s7-exclaim"></div>
+        </div>
+        <div style="display:flex; align-items:baseline; justify-content:center; gap:24px; margin-top:4px;">
+          <span id="s7-w1" class="pop-word" style="font-size:96px; color:#ffffff;">a</span>
+          <span id="s7-w2" class="pop-word sticker-3d-gold" style="font-size:146px; transform:rotate(2deg);">NERD</span>
+        </div>
+      </div>
+
+      <!-- Beat 7B: but I can't -->
+      <div id="s7-g2" class="pop-abs" style="left:540px; top:630px; width:760px;">
+        <div id="s7-w3" class="pop-word" style="position:absolute; left:110px; top:-165px; font-size:114px; color:#ffffff; transform:rotate(-4deg);">but</div>
+        <div id="s7-w4" class="pop-word" style="position:absolute; left:365px; top:-30px; font-size:128px; color:#4ade80; transform:rotate(4deg);">I</div>
+        <div id="s7-w5" class="pop-word" style="position:absolute; left:405px; top:85px; font-size:118px; color:#fbbf24; transform:rotate(-3deg);">can't</div>
+      </div>
+
+      <!-- Beat 7C: def- / eat -->
+      <div id="s7-g3" class="pop-abs" style="left:540px; top:635px; display:flex; flex-direction:column; align-items:center; gap:2px;">
+        <span id="s7-w6" class="pop-word" style="font-size:146px; color:#facc15; transform:rotate(-4deg);">def-</span>
+        <span id="s7-w7" class="pop-word" style="font-size:146px; color:#4ade80; transform:rotate(3deg); margin-top:-12px;">eat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 8A: TEAL/RED CARNIVAL SUNBURST ==================== -->
+  <div id="s8a" class="scene">
+    <div id="s8a-bg" class="scene-bg">
+      <div id="s8a-spin" class="sunburst-spin sunburst-8a"></div>
+      <div class="sunburst-vignette"></div>
+      <div class="retro-card" id="s8a-card">
+        <div class="retro-card-inner"><img id="img-s8a"/></div>
+      </div>
+    </div>
+    <div class="lyric-layer">
+      <div id="s8a-g1" class="pop-abs" style="left:540px; top:630px; display:flex; flex-direction:column; align-items:center; gap:18px;">
+        <div style="display:flex; align-items:center; gap:26px;">
+          <div id="s8a-w0" class="pop-badge" style="background:#4f8f96; transform:rotate(-4deg);"><span class="pop-word" style="font-size:94px;">cuz</span></div>
+          <span id="s8a-w1" class="pop-word" style="font-size:114px; color:#facc15;">I</span>
+        </div>
+        <div id="s8a-w2" class="pop-badge" style="background:#d95338; padding:12px 46px 16px 46px; transform:rotate(-2deg);"><span class="pop-word" style="font-size:122px;">CHOOSE</span></div>
+      </div>
+      <div id="s8a-w3" class="pop-abs" style="left:540px; top:1040px;">
+        <span class="pop-word" style="font-size:128px; color:#ffffff;">YOU</span>
+      </div>
+      <div id="s8a-w4" class="pop-abs pop-badge" style="left:540px; top:700px; background:#4f8f96; padding:18px 66px 22px 66px;">
+        <span class="pop-word" style="font-size:140px;">FIRST</span>
+      </div>
+      <div id="s8a-sash" class="s8a-sash">
+        <span id="txt-s8a-5" class="pop-word" style="font-size:152px; color:#ffffff; text-shadow:0 10px 0 #b91c1c, 0 16px 0 #111318;">BABY</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 8B: GOLD/CRIMSON SUNBURST ==================== -->
+  <div id="s8b" class="scene">
+    <div id="s8b-bg" class="scene-bg">
+      <div id="s8b-spin" class="sunburst-spin sunburst-8b"></div>
+      <div class="s8b-stripe-top"></div>
+      <div class="s8b-stripe-bot"></div>
+      <div class="retro-card" id="s8b-card" style="z-index:6; top:220px; height:910px;">
+        <div class="retro-card-inner"><img id="img-s8b"/></div>
+      </div>
+    </div>
+    <div class="lyric-layer">
+      <div id="s8b-g1" class="pop-abs" style="left:540px; top:610px; display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <span id="s8b-w0" class="pop-word" style="font-size:112px; color:#facc15; align-self:flex-start; transform:rotate(-5deg);">gonna</span>
+        <div id="s8b-w1" class="pop-badge" style="background:#b91c1c; padding:12px 54px 16px 54px; transform:rotate(3deg);"><span class="pop-word" style="font-size:132px;">LOVE</span></div>
+      </div>
+      <div id="s8b-w2" class="pop-abs" style="left:540px; top:1025px;">
+        <span class="pop-word" style="font-size:126px; color:#ffffff;">YOU</span>
+      </div>
+      <div id="s8b-g2" class="pop-abs" style="left:540px; top:665px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span id="s8b-w3" class="pop-word sticker-3d-crimson" style="font-size:144px; transform:rotate(-3deg);">BACK</span>
+          <div id="s8b-exclaim"></div>
+        </div>
+        <span id="s8b-w4" class="pop-word sticker-3d-gold" style="font-size:148px; transform:rotate(2deg);">BABY</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 9: DREAMCORE SKY POLAROID ==================== -->
+  <div id="s9" class="scene">
+    <div id="s9-bg" class="scene-bg">
+      <!-- Procedural Frutiger Aero Sky, Fluffy Clouds & Sunlit Meadow -->
+      <svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute; inset:0;">
+        <defs>
+          <linearGradient id="aero-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c8ce7"/>
+            <stop offset="46%" stop-color="#7ec4fa"/>
+            <stop offset="72%" stop-color="#d5efff"/>
+            <stop offset="100%" stop-color="#a8e063"/>
+          </linearGradient>
+          <linearGradient id="hill-back" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9fe259"/><stop offset="100%" stop-color="#5ea62a"/>
+          </linearGradient>
+          <linearGradient id="hill-front" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7ecf3f"/><stop offset="100%" stop-color="#3c7d1a"/>
+          </linearGradient>
+          <filter id="cloud-blur"><feGaussianBlur stdDeviation="16"/></filter>
+          <filter id="soft-blur"><feGaussianBlur stdDeviation="4"/></filter>
+        </defs>
+        <rect width="1080" height="1350" fill="url(#aero-sky)"/>
+        <!-- Fluffy cumulus clouds -->
+        <g filter="url(#cloud-blur)" fill="#ffffff" opacity="0.82">
+          <ellipse cx="180" cy="210" rx="230" ry="95"/><ellipse cx="320" cy="180" rx="160" ry="75"/>
+          <ellipse cx="890" cy="280" rx="260" ry="105"/><ellipse cx="740" cy="255" rx="170" ry="80"/>
+          <ellipse cx="520" cy="490" rx="340" ry="110" opacity="0.55"/>
+        </g>
+        <!-- Sunlit rolling green meadow hills -->
+        <path d="M-40 870 Q 260 720 590 830 T 1140 780 L 1140 1350 L -40 1350 Z" fill="url(#hill-back)"/>
+        <path d="M-40 990 Q 340 860 740 970 T 1140 920 L 1140 1350 L -40 1350 Z" fill="url(#hill-front)"/>
+        <!-- Soft glowing sun bloom top-left -->
+        <circle cx="160" cy="120" r="260" fill="rgba(255,255,235,0.24)" filter="url(#cloud-blur)"/>
+      </svg>
+
+      <!-- Swaying White Daisies -->
+      <div id="s9-daisies" style="position:absolute; inset:0; z-index:12; pointer-events:none;"></div>
+
+      <!-- Tilted White Minimalist Polaroid / Mac Frame -->
+      <div class="aero-polaroid" id="s9-polaroid">
+        <div class="aero-win-icons"><span>□</span><span>×</span></div>
+        <div class="aero-photo-slot"><img id="img-s9"/></div>
+      </div>
+    </div>
+
+    <div class="lyric-layer">
+      <div id="s9-g1" class="pop-abs" style="left:540px; top:600px; display:flex; flex-direction:column; align-items:center;">
+        <span id="s9-w0" class="pop-word" style="font-size:128px; color:#ffffff; transform:rotate(-4deg);">asal-</span>
+        <span id="s9-w1" class="pop-word" style="font-size:132px; color:#facc15; margin-top:-12px; transform:rotate(3deg);">kan</span>
+      </div>
+      <div id="s9-g2" class="pop-abs" style="left:540px; top:615px; display:flex; flex-direction:column; align-items:center;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span id="s9-w2" class="pop-word" style="font-size:126px; color:#ffffff; transform:rotate(-3deg);">bisa</span>
+          <div id="s9-exclaim"></div>
+        </div>
+        <span id="s9-w3" class="pop-word" style="font-size:134px; color:#d9f99d; margin-top:-8px; transform:rotate(2deg);">jaga</span>
+      </div>
+      <!-- Sharp hero reveal: HATI + pixel heart above Polaroid -->
+      <div id="s9-g3" class="pop-abs" style="left:540px; top:250px; display:flex; align-items:center; gap:26px;">
+        <span id="s9-w4" class="pop-word sticker-3d-white-blue" style="font-size:136px; transform:rotate(-4deg);">HATI</span>
+        <div id="s9-pxheart"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCENE 10: VINTAGE CRT IN WILDFLOWER FIELD ==================== -->
+  <div id="s10" class="scene">
+    <div id="s10-bg" class="scene-bg">
+      <!-- Procedural Sunlit Wildflower Meadow + Cumulus Sky -->
+      <svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute; inset:0;">
+        <defs>
+          <linearGradient id="crt-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c82be"/>
+            <stop offset="36%" stop-color="#68abd8"/>
+            <stop offset="60%" stop-color="#b5d9f0"/>
+            <stop offset="64%" stop-color="#3c6e2c"/>
+            <stop offset="100%" stop-color="#193a14"/>
+          </linearGradient>
+          <filter id="c10-blur"><feGaussianBlur stdDeviation="8"/></filter>
+        </defs>
+        <rect width="1080" height="1350" fill="url(#crt-sky)"/>
+        <!-- Fluffy painted clouds behind monitor -->
+        <g filter="url(#c10-blur)" fill="#f8fbff" opacity="0.92">
+          <ellipse cx="520" cy="145" rx="190" ry="88"/><ellipse cx="420" cy="180" rx="140" ry="64"/>
+          <ellipse cx="640" cy="185" rx="150" ry="68"/><ellipse cx="140" cy="240" rx="155" ry="62"/>
+          <ellipse cx="940" cy="235" rx="170" ry="66"/><ellipse cx="260" cy="390" rx="220" ry="70" opacity="0.65"/>
+          <ellipse cx="860" cy="380" rx="210" ry="68" opacity="0.65"/>
+        </g>
+        <!-- Layered dark & sunlit meadow foliage behind monitor -->
+        <rect x="0" y="690" width="1080" height="660" fill="#2d5a22"/>
+        <ellipse cx="140" cy="840" rx="260" ry="180" fill="#3f7a2c"/>
+        <ellipse cx="940" cy="830" rx="270" ry="185" fill="#3c762a"/>
+        <g fill="#4d8f34" opacity="0.82">
+          <ellipse cx="55" cy="720" rx="85" ry="110"/><ellipse cx="1025" cy="715" rx="90" ry="115"/>
+          <ellipse cx="90" cy="960" rx="110" ry="95"/><ellipse cx="990" cy="970" rx="115" ry="95"/>
+          <ellipse cx="220" cy="1170" rx="170" ry="110"/><ellipse cx="860" cy="1175" rx="175" ry="110"/>
+        </g>
+        <g fill="#214617" opacity="0.72">
+          <ellipse cx="40" cy="1090" rx="120" ry="95"/><ellipse cx="1040" cy="1080" rx="125" ry="95"/>
+          <ellipse cx="540" cy="1260" rx="680" ry="220"/>
+        </g>
+      </svg>
+
+      <!-- Back Wildflowers Layer -->
+      <div id="s10-flowers-back" style="position:absolute; inset:0; z-index:5;"></div>
+
+      <!-- Monitor Stand + Vintage Beige CRT -->
+      <div class="crt-stand"></div>
+      <div class="crt-monitor" id="s10-monitor">
+        <div class="crt-brand" id="ui-crt-brand">Heldoch</div>
+        <div class="crt-bezel-inset">
+          <div class="crt-screen-glass"><img id="img-s10"/></div>
+        </div>
+        <div class="crt-power-panel">
+          <div class="crt-power-btn">0/I</div>
+          <div class="crt-led"></div>
+        </div>
+      </div>
+
+      <!-- Foreground Wildflowers overlapping bottom edge of CRT -->
+      <div id="s10-flowers-front" style="position:absolute; inset:0; z-index:12; pointer-events:none;"></div>
+    </div>
+
+    <div class="lyric-layer">
+      <!-- Intro over blurred CRT: ni xian / SHUO (+ pink flower) / ai WO -->
+      <div id="s10-g1" class="pop-abs" style="left:540px; top:620px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:24px; align-self:flex-start; margin-left:24px;">
+          <span id="s10-i0" class="pop-word" style="font-size:86px; color:#facc15;">ni</span>
+          <span id="s10-i1" class="pop-word" style="font-size:86px; color:#facc15;">xian</span>
+        </div>
+        <div style="position:relative; display:inline-flex; align-items:center;">
+          <div id="s10-i2" class="pop-badge" style="background:#60a5fa; padding:12px 48px 16px 48px; transform:rotate(-2deg);">
+            <span class="pop-word" style="font-size:130px;">SHUO</span>
+          </div>
+          <div id="s10-pink-flower" style="position:absolute; right:-42px; top:-38px;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:18px; margin-top:-6px;">
+          <span id="s10-i3" class="pop-word" style="font-size:108px; color:#ffffff;">ai</span>
+          <div id="s10-i4" class="pop-badge" style="background:#f472b6; padding:10px 44px 14px 44px; transform:rotate(3deg);">
+            <span class="pop-word" style="font-size:126px; color:#fde047;">WO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sharp Hero Top Bezel: wo + ken ding -->
+      <div id="s10-top-row" class="pop-abs" style="left:540px; top:165px; display:flex; align-items:center; gap:16px;">
+        <span id="s10-t0" class="pop-word" style="font-size:94px; color:#ffffff; transform:rotate(-4deg);">wo</span>
+        <div id="s10-t1" class="pop-badge" style="background:#60a5fa; padding:10px 36px 14px 36px; transform:rotate(1deg);">
+          <span class="pop-word" style="font-size:96px; color:#fde047;">ken ding</span>
+        </div>
+      </div>
+
+      <!-- Sharp Hero Bottom Bezel 1: yong + yuan -->
+      <div id="s10-bot1-row" class="pop-abs" style="left:540px; top:1120px; display:flex; align-items:center; gap:14px;">
+        <div id="s10-b0" class="pop-badge" style="background:#22c55e; padding:10px 36px 14px 36px; transform:rotate(-2deg);">
+          <span class="pop-word" style="font-size:100px;">yong</span>
+        </div>
+        <div id="s10-b1" class="pop-badge" style="background:#3b82f6; padding:10px 36px 14px 36px; transform:rotate(2deg);">
+          <span class="pop-word" style="font-size:100px; color:#fde047;">yuan</span>
+        </div>
+      </div>
+
+      <!-- Sharp Hero Bottom Bezel 2: ai + NI -->
+      <div id="s10-bot2-row" class="pop-abs" style="left:540px; top:1132px; display:flex; align-items:center; gap:20px;">
+        <span id="s10-b2" class="pop-word" style="font-size:110px; color:#ffffff; transform:rotate(-3deg);">ai</span>
+        <div id="s10-b3" class="pop-badge" style="background:#f472b6; padding:10px 44px 14px 44px; transform:rotate(3deg);">
+          <span class="pop-word" style="font-size:118px; color:#fde047;">NI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seamless Loop Clone of Scene 1 (whips in at end of S10 -> exact match with t=0.00s!) -->
+  <div id="s1-loop" class="scene" style="background:radial-gradient(circle at 50% 48%, #ffffff 42%, #e9edf3 100%);">
+    <div id="s1-loop-ring"></div>
+    <div class="s1-card"><img id="img-s1-loop" /></div>
+  </div>
+
+  <div id="flash-overlay"></div>
+</div>
+
+<script>
+const SPEC = __SPEC__;
+const ENV = __ENV__;
+window.DURATION = SPEC.duration;
+
+/* ==================== MATH & EASING HELPERS ==================== */
+const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const norm = (t, a, b) => clamp((t - a) / Math.max(1e-5, b - a), 0, 1);
+const easeOutCubic = (u) => 1 - Math.pow(1 - clamp(u), 3);
+const easeInCubic = (u) => Math.pow(clamp(u), 3);
+const easeInOutCubic = (u) => {
+  u = clamp(u);
+  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+};
+const easeOutBack = (u, s = 1.85) => {
+  u = clamp(u);
+  const t = u - 1;
+  return 1 + (s + 1) * t * t * t + s * t * t;
+};
+const springPop = (t, start, dur = 0.24) => {
+  if (t < start) return { vis: false, sc: 0.35, op: 0 };
+  const u = norm(t, start, start + dur);
+  return { vis: true, sc: easeOutBack(u, 2.0), op: clamp(u * 3.8, 0, 1) };
+};
+
+function getRms(t) {
+  const arr = ENV.rms || [];
+  if (!arr.length) return 0.5;
+  const idx = clamp(Math.floor(t * (ENV.fps || 30)), 0, arr.length - 1);
+  return arr[idx] / 100;
+}
+
+/* ==================== PROCEDURAL VECTOR ART GENERATORS ==================== */
+function makePixelHeartSVG(size = 148) {
+  // Crisp 11x10 8-bit heart
+  const grid = [
+    '..KKK.KKK..',
+    '.KRRRKRRRK.',
+    'KRWWWRRRRRK',
+    'KRWRRRRRRDK',
+    'KRRRRRRRRDK',
+    '.KRRRRRRDK.',
+    '..KRRRRDK..',
+    '...KRRDK...',
+    '....KDK....',
+    '.....K.....',
+  ];
+  const colors = { K: '#111318', R: '#ef4444', W: '#ffffff', D: '#b91c1c' };
+  let rects = '';
+  for (let y = 0; y < grid.length; y++) {
+    for (let x = 0; x < grid[y].length; x++) {
+      const c = colors[grid[y][x]];
+      if (c) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;
+    }
+  }
+  return `<svg width="${size}" height="${Math.round(size * 10 / 11)}" viewBox="0 0 11 10" shape-rendering="crispEdges" style="filter:drop-shadow(0 8px 14px rgba(0,0,0,0.22));">${rects}</svg>`;
+}
+
+function makeInterrobangSVG(c1 = '#2563eb', c2 = '#facc15', size = 112) {
+  return `
+  <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="overflow:visible; filter:drop-shadow(0 7px 12px rgba(0,0,0,0.22));">
+    <text x="16" y="92" font-family="PoppinsPop, sans-serif" font-weight="900" font-size="92" fill="${c1}" stroke="#111318" stroke-width="14" paint-order="stroke fill" transform="rotate(-10 34 60)">!</text>
+    <text x="52" y="96" font-family="PoppinsPop, sans-serif" font-weight="900" font-size="92" fill="${c2}" stroke="#111318" stroke-width="14" paint-order="stroke fill" transform="rotate(10 76 60)">?</text>
+  </svg>`;
+}
+
+function makeCursorSVG(size = 66, pixel = false) {
+  if (pixel) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" style="filter:drop-shadow(0 6px 10px rgba(0,0,0,0.32));">
+      <path d="M2 1 L2 21 L7 16 L11 23 L14 21 L10 14 L18 14 Z" fill="#111318" stroke="#ffffff" stroke-width="2" stroke-linejoin="miter"/>
+    </svg>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" style="filter:drop-shadow(0 5px 8px rgba(0,0,0,0.26));">
+    <path d="M6 3 L6 26 L12 20 L16.5 29 L20 27.2 L15.6 18.4 L24 18.4 Z" fill="#111318" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function makeDaisySVG(size = 140, petalColor = '#ffffff', centerColor = '#f59e0b', stroke = 'rgba(0,0,0,0.08)') {
+  let petals = '';
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const a = (i * 360) / n;
+    petals += `<ellipse cx="50" cy="21" rx="9.5" ry="20" fill="${petalColor}" stroke="${stroke}" stroke-width="1" transform="rotate(${a} 50 50)"/>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="filter:drop-shadow(0 8px 14px rgba(0,0,0,0.18));">
+    ${petals}
+    <circle cx="50" cy="50" r="14" fill="${centerColor}"/>
+    <circle cx="47" cy="47" r="5" fill="#fde047" opacity="0.65"/>
+  </svg>`;
+}
+
+function makePinkStickerFlower(size = 94) {
+  let petals = '';
+  for (let i = 0; i < 6; i++) {
+    const a = i * 60;
+    petals += `<ellipse cx="50" cy="24" rx="14" ry="19" fill="#f9a8d4" stroke="#111318" stroke-width="5" transform="rotate(${a} 50 50)"/>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="filter:drop-shadow(0 6px 12px rgba(0,0,0,0.22));">
+    ${petals}
+    <circle cx="50" cy="50" r="14" fill="#fde047" stroke="#111318" stroke-width="4.5"/>
+  </svg>`;
+}
+
+// 8 Authentic iOS App Icons for Scene 1 Orbit
+const IOS_ICONS = [
+  // App Store
+  `<div class="ios-icon" style="background:linear-gradient(180deg,#38bdf8,#1d4ed8);"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M26 10 L13 38 M26 10 L39 38 M17 31 L35 31" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/></svg></div>`,
+  // Maps/Notes accent
+  `<div class="ios-icon" style="background:linear-gradient(180deg,#fef08a,#f59e0b);"><svg width="50" height="50" viewBox="0 0 50 50"><rect x="9" y="10" width="32" height="30" rx="6" fill="#fff"/><line x1="15" y1="20" x2="35" y2="20" stroke="#cbd5e1" stroke-width="3"/><line x1="15" y1="28" x2="30" y2="28" stroke="#cbd5e1" stroke-width="3"/></svg></div>`,
+  // Wallet
+  `<div class="ios-icon" style="background:#18181b;"><svg width="56" height="56" viewBox="0 0 56 56"><rect x="8" y="12" width="40" height="14" rx="4" fill="#38bdf8"/><rect x="8" y="19" width="40" height="14" rx="4" fill="#facc15"/><rect x="8" y="26" width="40" height="18" rx="5" fill="#22c55e"/></svg></div>`,
+  // Phone
+  `<div class="ios-icon" style="background:linear-gradient(180deg,#4ade80,#16a34a);"><svg width="46" height="46" viewBox="0 0 46 46"><path d="M13 10 C11 10 9 13 10 17 C12 27 19 34 29 36 C33 37 36 35 36 33 L32 27 C31 26 29 26 27 27 L25 28 C21 26 19 24 18 21 L19 19 C20 17 20 15 19 14 Z" fill="#fff"/></svg></div>`,
+  // Safari
+  `<div class="ios-icon" style="background:linear-gradient(180deg,#60a5fa,#2563eb);"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="21" fill="none" stroke="#fff" stroke-width="3"/><polygon points="27,10 32,27 27,27" fill="#ef4444"/><polygon points="27,44 22,27 27,27" fill="#ffffff"/></svg></div>`,
+  // FaceTime
+  `<div class="ios-icon" style="background:linear-gradient(180deg,#4ade80,#15803d);"><svg width="52" height="52" viewBox="0 0 52 52"><rect x="9" y="16" width="23" height="20" rx="5" fill="#fff"/><polygon points="33,23 44,16 44,36 33,29" fill="#fff"/></svg></div>`,
+  // Settings
+  `<div class="ios-icon" style="background:linear-gradient(180deg,#e5e7eb,#9ca3af);"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="14" fill="none" stroke="#374151" stroke-width="7" stroke-dasharray="6 4"/><circle cx="26" cy="26" r="7" fill="#6b7280"/></svg></div>`,
+  // Photos Rainbow Flower
+  `<div class="ios-icon" style="background:#ffffff;"><svg width="56" height="56" viewBox="0 0 56 56">
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#fb923c" opacity="0.88"/>
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#facc15" opacity="0.88" transform="rotate(45 28 28)"/>
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#4ade80" opacity="0.88" transform="rotate(90 28 28)"/>
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#38bdf8" opacity="0.88" transform="rotate(135 28 28)"/>
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#6366f1" opacity="0.88" transform="rotate(180 28 28)"/>
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#a855f7" opacity="0.88" transform="rotate(225 28 28)"/>
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#f43f5e" opacity="0.88" transform="rotate(270 28 28)"/>
+    <ellipse cx="28" cy="14" rx="6" ry="11" fill="#ef4444" opacity="0.88" transform="rotate(315 28 28)"/>
+  </svg></div>`,
+];
+
+const ORBIT_BASE = [
+  { x: 525, y: 120, r: 8 },
+  { x: 875, y: 310, r: 16 },
+  { x: 925, y: 550, r: -10 },
+  { x: 985, y: 760, r: 18 },
+  { x: 375, y: 1135, r: -12 },
+  { x: 118, y: 955, r: -14 },
+  { x: 48,  y: 785, r: 10 },
+  { x: 155, y: 620, r: -8 },
+];
+
+function populateStaticProps() {
+  const photos = SPEC.photos;
+  const setImg = (id, idx, customPos) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const p = photos[idx % photos.length];
+    el.src = p.src;
+    el.style.objectPosition = customPos || p.pos || '50% 22%';
+  };
+
+  setImg('img-s1', 0);
+  setImg('img-s1-loop', 0);
+  setImg('img-s2-main', 0);
+  setImg('img-s2-f0', 0);
+  setImg('img-s2-f1', 1);
+  setImg('img-s2-f2', 2);
+  setImg('img-s2-f3', 3);
+
+  setImg('img-s3-a', 0);
+  setImg('img-s3-b', 2);
+  setImg('img-s3-c', 1);
+
+  // Scene 5 dedicated eye photo
+  const eyeImg = document.getElementById('img-s5-eye');
+  eyeImg.src = SPEC.eye_src || photos[2 % photos.length].src;
+  eyeImg.style.objectPosition = SPEC.eye_pos || '50% 36%';
+
+  setImg('img-s6-msg', 2);
+  setImg('img-s7-crt', 3);
+  setImg('img-s8a', 4);
+  setImg('img-s8b', 5);
+  setImg('img-s9', 6);
+  setImg('img-s10', 7);
+
+  // UI labels
+  const ui = SPEC.ui || {};
+  document.getElementById('ui-win95-title').textContent = ui.win95_title || 'Instagram.exe';
+  const fl = ui.win95_filters || ['Original', "Mac '86", 'Apple II', 'CGA 4'];
+  for (let i = 0; i < 4; i++) document.getElementById(`ui-f${i}`).textContent = fl[i] || '';
+  document.getElementById('ui-sms-carrier').textContent = '•••○○ ' + (ui.sms_carrier || 'AT&T');
+  document.getElementById('ui-sms-time').textContent = ui.sms_time || '9:41 AM';
+  document.getElementById('ui-sms-contact').textContent = ui.sms_contact || 'sweetie';
+  document.getElementById('ui-sms-top').textContent = ui.sms_top_bubble || 'lihat mata kamu 👀';
+  document.getElementById('s6-bub2').textContent = ui.sms_bottom_bubble || "I'm feelin' the heat 🔥";
+  document.getElementById('ui-arcade-stage').textContent = ui.arcade_stage || `STAGE 01 · ${SPEC.bpm || 108} BPM`;
+  document.getElementById('ui-crt-brand').textContent = ui.crt_brand || 'Heldoch';
+
+  // Lyrics injection
+  const L = SPEC.lyrics || {};
+  const setText = (sel, txt) => {
+    const el = document.querySelector(sel);
+    if (el && txt !== undefined) el.textContent = txt;
+  };
+  if (L.s1) { setText('#s1-w0 span', L.s1[0]); setText('#s1-w1 span', L.s1[1]); setText('#s1-w2 span', L.s1[2]); }
+  if (L.s2_top) setText('#txt-s2-top', L.s2_top);
+  if (L.s2_line1) { setText('#s2-l1-w0 span', L.s2_line1[0]); setText('#s2-l1-w1 span', L.s2_line1[1]); }
+  if (L.s2_line2) { setText('#s2-l2-w0 span', L.s2_line2[0]); setText('#s2-l2-w1 span', L.s2_line2[1]); setText('#s2-l2-w2 span', L.s2_line2[2]); }
+  if (L.s3) { setText('#s3-w0 span', L.s3[0]); setText('#s3-w1', L.s3[1]); setText('#s3-w2', L.s3[2]); setText('#s3-w3 span', L.s3[3]); }
+  if (L.s4) { for (let i = 0; i < 6; i++) setText(`#txt-s4-${i}`, L.s4[i]); }
+  if (L.s5) { setText('#s5-w0', L.s5[0]); setText('#s5-w1', L.s5[1]); setText('#s5-w2', L.s5[2]); }
+  if (L.s6) { setText('#s6-w0 span', L.s6[0]); setText('#s6-w1 span', L.s6[1]); setText('#s6-w2 span', L.s6[2]); setText('#s6-w3 span', L.s6[3]); }
+  if (L.s7_a) { setText('#s7-w0', L.s7_a[0]); setText('#s7-w1', L.s7_a[1]); setText('#s7-w2', L.s7_a[2]); }
+  if (L.s7_b) { setText('#s7-w3', L.s7_b[0]); setText('#s7-w4', L.s7_b[1]); setText('#s7-w5', L.s7_b[2]); }
+  if (L.s7_c) { setText('#s7-w6', L.s7_c[0]); setText('#s7-w7', L.s7_c[1]); }
+  if (L.s8a) {
+    setText('#s8a-w0 span', L.s8a[0]); setText('#s8a-w1', L.s8a[1]); setText('#s8a-w2 span', L.s8a[2]);
+    setText('#s8a-w3 span', L.s8a[3]); setText('#s8a-w4 span', L.s8a[4]); setText('#txt-s8a-5', L.s8a[5]);
+  }
+  if (L.s8b) {
+    setText('#s8b-w0', L.s8b[0]); setText('#s8b-w1 span', L.s8b[1]); setText('#s8b-w2 span', L.s8b[2]);
+    setText('#s8b-w3', L.s8b[3]); setText('#s8b-w4', L.s8b[4]);
+  }
+  if (L.s9) {
+    setText('#s9-w0', L.s9[0]); setText('#s9-w1', L.s9[1]); setText('#s9-w2', L.s9[2]);
+    setText('#s9-w3', L.s9[3]); setText('#s9-w4', L.s9[4]);
+  }
+  if (L.s10_intro) {
+    setText('#s10-i0', L.s10_intro[0]); setText('#s10-i1', L.s10_intro[1]); setText('#s10-i2 span', L.s10_intro[2]);
+    setText('#s10-i3', L.s10_intro[3]); setText('#s10-i4 span', L.s10_intro[4]);
+  }
+  if (L.s10_top) { setText('#s10-t0', L.s10_top[0]); setText('#s10-t1 span', L.s10_top[1]); }
+  if (L.s10_bot1) { setText('#s10-b0 span', L.s10_bot1[0]); setText('#s10-b1 span', L.s10_bot1[1]); }
+  if (L.s10_bot2) { setText('#s10-b2', L.s10_bot2[0]); setText('#s10-b3 span', L.s10_bot2[1]); }
+
+  // Orbiting iOS icons for Scene 1, Scene 2 bg, and Scene 1 Loop Clone
+  const ring1 = document.getElementById('s1-orbit-ring');
+  const ringLoop = document.getElementById('s1-loop-ring');
+  const ring2 = document.getElementById('s2-bg-icons');
+  ORBIT_BASE.forEach((pos, idx) => {
+    const html = IOS_ICONS[idx % IOS_ICONS.length];
+    const mk = (parent, idPrefix) => {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      const el = wrap.firstElementChild;
+      if (idPrefix) el.id = `${idPrefix}-${idx}`;
+      el.style.left = `${pos.x - 41}px`;
+      el.style.top = `${pos.y - 41}px`;
+      el.style.transform = `rotate(${pos.r}deg)`;
+      parent.appendChild(el);
+    };
+    mk(ring1, 's1-ic');
+    mk(ringLoop, 's1l-ic');
+    mk(ring2, '');
+  });
+
+  // Sticker SVG props
+  document.getElementById('s1-exclaim').innerHTML = makeInterrobangSVG('#2563eb', '#facc15', 112);
+  document.getElementById('s3-pxheart').innerHTML = makePixelHeartSVG(180);
+  document.getElementById('s4-cursor1').innerHTML = makeCursorSVG(62, false);
+  document.getElementById('s4-cursor2').innerHTML = makeCursorSVG(76, true);
+  document.getElementById('s7-hearts').innerHTML = makePixelHeartSVG(44) + makePixelHeartSVG(44) + makePixelHeartSVG(44);
+  document.getElementById('s7-exclaim').innerHTML = makeInterrobangSVG('#22c55e', '#f97316', 102);
+  document.getElementById('s8b-exclaim').innerHTML = makeInterrobangSVG('#ef4444', '#facc15', 108);
+  document.getElementById('s9-exclaim').innerHTML = makeInterrobangSVG('#22c55e', '#38bdf8', 106);
+  document.getElementById('s9-pxheart').innerHTML = makePixelHeartSVG(108);
+  document.getElementById('s10-pink-flower').innerHTML = makePinkStickerFlower(94);
+
+  // Scene 9 floating daisies
+  const s9Daisies = document.getElementById('s9-daisies');
+  const d9Specs = [
+    { id: 'd9-0', x: 14, y: 235, s: 205, rot: -14 },
+    { id: 'd9-1', x: 745, y: 1125, s: 225, rot: 12 },
+    { id: 'd9-2', x: 905, y: 690, s: 130, rot: 22 },
+  ];
+  d9Specs.forEach(d => {
+    const el = document.createElement('div');
+    el.id = d.id;
+    el.style.position = 'absolute';
+    el.style.left = `${d.x}px`;
+    el.style.top = `${d.y}px`;
+    el.innerHTML = makeDaisySVG(d.s, '#ffffff', '#eab308');
+    s9Daisies.appendChild(el);
+  });
+
+  // Scene 10 wildflower meadow (back + front daisies)
+  const backF = document.getElementById('s10-flowers-back');
+  const frontF = document.getElementById('s10-flowers-front');
+  const backList = [
+    [20, 740, 108, '#f9a8d4'], [105, 815, 88, '#fde047'], [45, 935, 118, '#ffffff'],
+    [940, 735, 112, '#f9a8d4'], [975, 865, 124, '#ffffff'], [895, 985, 95, '#fde047'],
+    [35, 650, 78, '#fbcfe8'], [960, 655, 84, '#fef08a'],
+  ];
+  const frontList = [
+    [12, 1045, 152, '#ffffff'], [138, 1145, 168, '#f472b6'], [315, 1205, 146, '#ffffff'],
+    [495, 1145, 196, '#f9a8d4'], [710, 1215, 155, '#fde047'], [845, 1110, 174, '#ffffff'],
+    [945, 995, 158, '#f472b6'], [220, 1270, 120, '#fde047'], [650, 1275, 130, '#ffffff'],
+  ];
+  const addFlowers = (parent, list, prefix) => {
+    list.forEach((f, i) => {
+      const el = document.createElement('div');
+      el.id = `${prefix}-${i}`;
+      el.style.position = 'absolute';
+      el.style.left = `${f[0] - f[2] * 0.4}px`;
+      el.style.top = `${f[1] - f[2] * 0.4}px`;
+      el.innerHTML = makeDaisySVG(f[2], f[3], '#eab308', 'rgba(0,0,0,0.06)');
+      parent.appendChild(el);
+    });
+  };
+  addFlowers(backF, backList, 'fb10');
+  addFlowers(frontF, frontList, 'ff10');
+}
+
+/* ==================== DETERMINISTIC FRAME RENDERER: window.seek(t) ==================== */
+const S = SPEC.scenes;
+const el = (id) => document.getElementById(id);
+
+function setWordPop(node, t, start, baseRot = 0, extra = '') {
+  const p = springPop(t, start, 0.22);
+  node.style.opacity = p.op.toFixed(3);
+  node.style.transform = `${extra} scale(${p.sc.toFixed(3)}) rotate(${baseRot}deg)`;
+}
+
+function setCenteredPop(node, t, start, baseRot = 0, dimAfter = null) {
+  const p = springPop(t, start, 0.22);
+  let op = p.op;
+  if (dimAfter !== null && t >= dimAfter) {
+    op *= lerp(1, 0.36, norm(t, dimAfter, dimAfter + 0.14));
+  }
+  node.style.opacity = op.toFixed(3);
+  node.style.transform = `translate(-50%, -50%) scale(${p.sc.toFixed(3)}) rotate(${baseRot}deg)`;
+}
+
+function showScene(id, visible, transform = 'none', opacity = 1, filter = 'none', zIndex = 10) {
+  const node = el(id);
+  node.style.visibility = visible ? 'visible' : 'hidden';
+  if (!visible) return;
+  node.style.transform = transform;
+  node.style.opacity = opacity.toFixed(3);
+  node.style.filter = filter;
+  node.style.zIndex = String(zIndex);
+}
+
+window.seek = function(t) {
+  const dur = SPEC.duration;
+  t = clamp(t, 0, dur);
+  const rms = getRms(t);
+
+  // Reset all scenes & flash
+  ['s1','s2','s3','s4','s5','s6','s7','s8a','s8b','s9','s10','s1-loop'].forEach(id => showScene(id, false));
+  el('flash-overlay').style.opacity = '0';
+  el('mb-x-val').setAttribute('stdDeviation', '0 0');
+  el('mb-y-val').setAttribute('stdDeviation', '0 0');
+
+  const s1e = S.s1_end, s2e = S.s2_end, s3e = S.s3_end, s4e = S.s4_end,
+        s5e = S.s5_end, s6e = S.s6_end, s7e = S.s7_end, s8ae = S.s8a_end,
+        s8be = S.s8b_end, s9e = S.s9_end;
+
+  /* ---------- SCENE 1: FLOATING iOS ORBIT (0 .. s1e) ---------- */
+  if (t < s1e + 0.08) {
+    const u = norm(t, 0, s1e);
+    const fadeOut = t > s1e - 0.12 ? 1 - norm(t, s1e - 0.12, s1e + 0.04) : 1;
+    showScene('s1', true, 'none', fadeOut, 'none', 12);
+
+    // Rack focus: sharp at t=0 (loop match!), blurred during lyrics, snaps sharp into Win95
+    let blurPx = 0;
+    if (u > 0.06 && u < 0.78) {
+      blurPx = 12 * Math.sin(Math.PI * clamp((u - 0.06) / 0.72));
+    }
+    const cardScale = 1 + 0.045 * easeOutCubic(u);
+    el('s1-bg').style.filter = `blur(${blurPx.toFixed(2)}px)`;
+    el('s1-bg').style.transform = `scale(${cardScale.toFixed(4)})`;
+
+    // Orbit icons gently drift outward with t (starts at 0 offset when t=0!)
+    ORBIT_BASE.forEach((pos, idx) => {
+      const ic = el(`s1-ic-${idx}`);
+      const ang = u * 0.45 * (idx % 2 === 0 ? 1 : -1);
+      const dx = Math.sin(u * Math.PI) * (idx % 2 === 0 ? 14 : -14);
+      const dy = Math.sin(u * Math.PI * 1.4 + idx) * 10;
+      ic.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${(pos.r + ang * 25).toFixed(1)}deg)`;
+    });
+
+    // Kinetic stickers: i / see / you + !?
+    const ex = el('s1-exclaim');
+    setCenteredPop(ex, t, s1e * 0.16, 8);
+    el('s1-row').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s1-w0'), t, s1e * 0.14, -4);
+    setWordPop(el('s1-w1'), t, s1e * 0.34, 2);
+    setWordPop(el('s1-w2'), t, s1e * 0.56, -2);
+    const lFade = t > s1e - 0.14 ? 1 - norm(t, s1e - 0.14, s1e) : 1;
+    el('s1-row').style.opacity = lFade.toFixed(3);
+    ex.style.opacity = (parseFloat(ex.style.opacity) * lFade).toFixed(3);
+  }
+
+  /* ---------- SCENE 2: WINDOWS 95 INSTAGRAM.EXE (s1e .. s2e) ---------- */
+  const whip23Start = s2e - 0.16;
+  if (t >= s1e - 0.10 && t < s2e + 0.06) {
+    const u = norm(t, s1e, s2e);
+    const enterU = norm(t, s1e - 0.08, s1e + 0.12);
+    const whipU = norm(t, whip23Start, s2e + 0.04);
+    const tx = -1080 * easeInCubic(whipU);
+    const winRot = lerp(-1.8, 0.4, easeOutCubic(u));
+    const winScale = lerp(0.92, 1.0, easeOutCubic(enterU));
+    const blurWhip = whipU > 0 ? Math.sin(whipU * Math.PI) * 28 : 0;
+    if (blurWhip > 0.5) el('mb-x-val').setAttribute('stdDeviation', `${blurWhip.toFixed(1)} 0`);
+
+    showScene('s2', true, `translateX(${tx.toFixed(1)}px)`, clamp(enterU * 2, 0, 1), blurWhip > 0.5 ? 'url(#mb-x)' : 'none', 14);
+    el('s2-win').style.transform = `scale(${winScale.toFixed(4)}) rotate(${winRot.toFixed(2)}deg)`;
+
+    // Rack focus: sharp for "looking" (0..0.30), heavy blur for "got that / little cute thing" (0.32..1.0)
+    const bgBlur = u < 0.28 ? 0 : 12.5 * easeOutCubic(norm(u, 0.28, 0.38));
+    el('s2-bg').style.filter = `blur(${bgBlur.toFixed(2)}px)`;
+
+    // Top green "looking"
+    const s2Top = el('s2-top');
+    const topOut = u > 0.31 ? 1 - norm(u, 0.31, 0.36) : 1;
+    setCenteredPop(s2Top, t, s1e + 0.04, -2);
+    s2Top.style.opacity = (parseFloat(s2Top.style.opacity) * topOut).toFixed(3);
+
+    // Line 1: "got that" + bouncing blue dot
+    const l1Vis = u >= 0.33 && u < 0.62;
+    const l1Out = u > 0.56 ? 1 - norm(u, 0.56, 0.61) : 1;
+    el('s2-l1').style.opacity = l1Vis ? l1Out.toFixed(3) : '0';
+    el('s2-l1').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s2-l1-w0'), t, s1e + (s2e - s1e) * 0.33, -4);
+    setWordPop(el('s2-l1-w1'), t, s1e + (s2e - s1e) * 0.45, 2);
+
+    const dotNode = el('s2-dot');
+    const dotVis = u >= 0.35 && u < 0.78;
+    const dotBounce = Math.abs(Math.sin(u * Math.PI * 6)) * -26;
+    dotNode.style.opacity = dotVis ? (u > 0.70 ? 1 - norm(u, 0.70, 0.77) : 1).toFixed(3) : '0';
+    dotNode.style.transform = `translate(-50%, -50%) translateY(${dotBounce.toFixed(1)}px)`;
+
+    // Line 2: "little cute" (dims when "thing" arrives) + "thing"
+    const tL2Start = s1e + (s2e - s1e) * 0.58;
+    const tThing = s1e + (s2e - s1e) * 0.78;
+    const l2Dim = t >= tThing ? lerp(1, 0.38, norm(t, tThing, tThing + 0.14)) : 1;
+    el('s2-l2-top').style.opacity = (u >= 0.58 ? l2Dim : 0).toFixed(3);
+    el('s2-l2-top').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s2-l2-w0'), t, tL2Start, -3);
+    setWordPop(el('s2-l2-w1'), t, s1e + (s2e - s1e) * 0.67, 4);
+
+    setCenteredPop(el('s2-l2-w2'), t, tThing, -2);
+  }
+
+  /* ---------- SCENE 3: 3-PHOTO COLLAGE + HEART (s2e .. s3e) ---------- */
+  if (t >= whip23Start && t < s3e + 0.08) {
+    const u = norm(t, s2e, s3e);
+    const inWhip = norm(t, whip23Start, s2e + 0.04);
+    const tx = 1080 * (1 - easeOutCubic(inWhip));
+    const blurWhip = inWhip < 1 ? Math.sin(inWhip * Math.PI) * 26 : 0;
+    if (blurWhip > 0.5) el('mb-x-val').setAttribute('stdDeviation', `${blurWhip.toFixed(1)} 0`);
+
+    showScene('s3', true, `translateX(${tx.toFixed(1)}px)`, 1, blurWhip > 0.5 ? 'url(#mb-x)' : 'none', 16);
+    el('s3-bg').style.filter = 'blur(8.5px)';
+    el('s3-bg').style.transform = `scale(${(1 + 0.04 * u).toFixed(4)})`;
+
+    // Hand-drawn SVG red heart stroke draw
+    const hp = el('s3-heart-path');
+    const len = 1850;
+    hp.style.strokeDasharray = String(len);
+    const drawU = easeOutCubic(norm(u, 0.14, 0.68));
+    hp.style.strokeDashoffset = (len * (1 - drawU)).toFixed(1);
+
+    // Words: cuz in my / HEART / pixel heart
+    el('s3-top-row').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s3-w0'), t, s2e + 0.02, -4);
+    setWordPop(el('s3-w1'), t, s2e + (s3e - s2e) * 0.22, -2);
+    setWordPop(el('s3-w2'), t, s2e + (s3e - s2e) * 0.36, 2);
+    setCenteredPop(el('s3-w3'), t, s2e + (s3e - s2e) * 0.48, -2);
+
+    const pxh = el('s3-pxheart');
+    const pHeart = springPop(t, s2e + (s3e - s2e) * 0.56, 0.24);
+    const beatPulse = 1 + 0.07 * Math.sin(u * Math.PI * 5);
+    pxh.style.opacity = pHeart.op.toFixed(3);
+    pxh.style.transform = `translate(-50%, -50%) scale(${(pHeart.sc * beatPulse).toFixed(3)}) rotate(-4deg)`;
+
+    // White flash into Scene 4
+    if (t > s3e - 0.12) {
+      el('flash-overlay').style.opacity = Math.sin(norm(t, s3e - 0.12, s3e + 0.08) * Math.PI).toFixed(3);
+    }
+  }
+
+  /* ---------- SCENE 4: GRAPHIC POSTER + PIXEL START (s3e .. s4e) ---------- */
+  const whip45Start = s4e - 0.15;
+  if (t >= s3e - 0.04 && t < s4e + 0.06) {
+    const u = norm(t, s3e, s4e);
+    const whipU = norm(t, whip45Start, s4e + 0.04);
+    const ty = -1350 * easeInCubic(whipU);
+    const blurY = whipU > 0 ? Math.sin(whipU * Math.PI) * 32 : 0;
+    if (blurY > 0.5) el('mb-y-val').setAttribute('stdDeviation', `0 ${blurY.toFixed(1)}`);
+
+    showScene('s4', true, `translateY(${ty.toFixed(1)}px)`, 1, blurY > 0.5 ? 'url(#mb-y)' : 'none', 18);
+
+    const d4 = s4e - s3e;
+    // LET box + tiny cursor drag settle
+    const letBox = el('s4-let-box');
+    const pLet = springPop(t, s3e + 0.02, 0.22);
+    const nudgeX = lerp(24, 0, easeOutCubic(norm(u, 0.02, 0.24)));
+    letBox.style.opacity = pLet.op.toFixed(3);
+    letBox.style.transform = `translate(-50%, -50%) translateX(${nudgeX.toFixed(1)}px) scale(${pLet.sc.toFixed(3)}) rotate(-2.5deg)`;
+
+    setCenteredPop(el('s4-the'), t, s3e + d4 * 0.18, 2);
+    setCenteredPop(el('s4-ga'), t, s3e + d4 * 0.34, 3);
+    setCenteredPop(el('s4-mes'), t, s3e + d4 * 0.44, -2);
+    setCenteredPop(el('s4-begin'), t, s3e + d4 * 0.54, -1.5);
+
+    // Pixel START button + gliding cursor click!
+    const sw = el('s4-start-wrap');
+    const pStart = springPop(t, s3e + d4 * 0.62, 0.22);
+    const clickU = norm(u, 0.78, 0.88);
+    const pressY = Math.sin(clickU * Math.PI) * 10;
+    sw.style.opacity = pStart.op.toFixed(3);
+    sw.style.transform = `translate(-50%, -50%) translateY(${pressY.toFixed(1)}px) scale(${pStart.sc.toFixed(3)})`;
+
+    const cur2 = el('s4-cursor2');
+    const curGlide = easeOutCubic(norm(u, 0.62, 0.78));
+    const cx = lerp(175, 0, curGlide);
+    const cy = lerp(165, 0, curGlide) + pressY * 0.5;
+    cur2.style.opacity = u >= 0.62 ? '1' : '0';
+    cur2.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) scale(${(1 - Math.sin(clickU * Math.PI) * 0.14).toFixed(3)})`;
+  }
+
+  /* ---------- SCENE 5: TILTED EYE-STRIP CROP (s4e .. s5e) ---------- */
+  if (t >= whip45Start && t < s5e + 0.06) {
+    const u = norm(t, s4e, s5e);
+    const inWhip = norm(t, whip45Start, s4e + 0.04);
+    const ty = 1350 * (1 - easeOutCubic(inWhip));
+    const blurY = inWhip < 1 ? Math.sin(inWhip * Math.PI) * 30 : 0;
+    if (blurY > 0.5) el('mb-y-val').setAttribute('stdDeviation', `0 ${blurY.toFixed(1)}`);
+
+    const outZoom = t > s5e - 0.10 ? lerp(1, 1.12, norm(t, s5e - 0.10, s5e + 0.05)) : 1;
+    const outOp = t > s5e - 0.08 ? 1 - norm(t, s5e - 0.08, s5e + 0.04) : 1;
+
+    showScene('s5', true, `translateY(${ty.toFixed(1)}px) scale(${outZoom.toFixed(4)})`, outOp, blurY > 0.5 ? 'url(#mb-y)' : 'none', 20);
+    el('img-s5-eye').style.transform = `scale(${(1.04 + 0.10 * easeOutCubic(u)).toFixed(4)})`;
+
+    const d5 = s5e - s4e;
+    const showPillWord = (id, delay) => {
+      const n = el(id);
+      const p = springPop(t, s4e + delay, 0.20);
+      n.style.opacity = p.op.toFixed(3);
+      n.style.transform = `scale(${p.sc.toFixed(3)})`;
+      n.style.display = p.vis ? 'inline-block' : 'none';
+    };
+    showPillWord('s5-w0', 0.02);
+    showPillWord('s5-w1', d5 * 0.24);
+    showPillWord('s5-w2', d5 * 0.44);
+  }
+
+  /* ---------- SCENE 6: CLASSIC iOS 6 SMS CHAT (s5e .. s6e) ---------- */
+  const whip67Start = s6e - 0.16;
+  if (t >= s5e - 0.06 && t < s6e + 0.06) {
+    const u = norm(t, s5e, s6e);
+    const enterU = norm(t, s5e - 0.04, s5e + 0.14);
+    const whipU = norm(t, whip67Start, s6e + 0.04);
+    const tx = -1080 * easeInCubic(whipU);
+    const blurX = whipU > 0 ? Math.sin(whipU * Math.PI) * 30 : 0;
+    if (blurX > 0.5) el('mb-x-val').setAttribute('stdDeviation', `${blurX.toFixed(1)} 0`);
+
+    showScene('s6', true, `translateX(${tx.toFixed(1)}px)`, clamp(enterU * 2, 0, 1), blurX > 0.5 ? 'url(#mb-x)' : 'none', 22);
+    el('s6-phone').style.transform = `rotate(${lerp(-2.2, -0.8, easeOutCubic(u)).toFixed(2)}deg) scale(${lerp(0.95, 1.0, easeOutCubic(enterU)).toFixed(4)})`;
+
+    // Rack focus: blurred during lyrics, snaps sharp right before whip into Arcade!
+    const smsBlur = u > 0.78 ? lerp(8.5, 0, norm(u, 0.78, 0.90)) : 8.5;
+    el('s6-bg').style.filter = `blur(${smsBlur.toFixed(2)}px)`;
+
+    // Second green iMessage bubble pops in mid-scene
+    const bub2 = el('s6-bub2');
+    const pb2 = springPop(t, s5e + (s6e - s5e) * 0.42, 0.20);
+    bub2.style.opacity = pb2.op.toFixed(3);
+    bub2.style.transform = `scale(${pb2.sc.toFixed(3)})`;
+
+    // Lyrics: I'm feelin' (dims when "the HEAT" hits!)
+    const d6 = s6e - s5e;
+    const tHeat = s5e + d6 * 0.46;
+    const dim1 = t >= tHeat ? lerp(1, 0.42, norm(t, tHeat, tHeat + 0.14)) : 1;
+    el('s6-l1').style.transform = 'translate(-50%, -50%)';
+    el('s6-l1').style.opacity = dim1.toFixed(3);
+    setWordPop(el('s6-w0'), t, s5e + 0.02, -3);
+    setWordPop(el('s6-w1'), t, s5e + d6 * 0.18, 2);
+
+    el('s6-l2').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s6-w2'), t, tHeat, -2);
+    setWordPop(el('s6-w3'), t, s5e + d6 * 0.62, 3);
+  }
+
+  /* ---------- SCENE 7: RETRO ARCADE CABINET (s6e .. s7e) ---------- */
+  const whip78Start = s7e - 0.15;
+  if (t >= whip67Start && t < s7e + 0.06) {
+    const u = norm(t, s6e, s7e);
+    const inWhip = norm(t, whip67Start, s6e + 0.04);
+    const outWhip = norm(t, whip78Start, s7e + 0.04);
+    const tx = 1080 * (1 - easeOutCubic(inWhip));
+    const ty = -1350 * easeInCubic(outWhip);
+
+    let filt = 'none';
+    if (inWhip < 1) {
+      const b = Math.sin(inWhip * Math.PI) * 28;
+      if (b > 0.5) { el('mb-x-val').setAttribute('stdDeviation', `${b.toFixed(1)} 0`); filt = 'url(#mb-x)'; }
+    } else if (outWhip > 0) {
+      const b = Math.sin(outWhip * Math.PI) * 30;
+      if (b > 0.5) { el('mb-y-val').setAttribute('stdDeviation', `0 ${b.toFixed(1)}`); filt = 'url(#mb-y)'; }
+    }
+    showScene('s7', true, `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`, 1, filt, 24);
+
+    // Subtle arcade joystick tilt synced to rhythm
+    const tiltL = Math.sin(t * 9.5) * 8;
+    const tiltR = Math.cos(t * 8.2) * 7;
+    el('joy-left').setAttribute('transform', `translate(175, 128) rotate(${tiltL.toFixed(1)} 0 20)`);
+    el('joy-right').setAttribute('transform', `translate(650, 128) rotate(${tiltR.toFixed(1)} 0 20)`);
+
+    // CRT image rack-focus: blurs on lyric hits, snaps sharp between phrases!
+    let crtBlur = 0;
+    if (u < 0.28) crtBlur = lerp(9, 0, norm(u, 0.20, 0.30));
+    else if (u >= 0.36 && u < 0.66) crtBlur = 8.5 * Math.sin(Math.PI * norm(u, 0.36, 0.68));
+    else if (u >= 0.68 && u < 0.90) crtBlur = lerp(9, 0, norm(u, 0.80, 0.92));
+    el('img-s7-crt').style.filter = `blur(${crtBlur.toFixed(2)}px) contrast(1.06)`;
+    el('img-s7-crt').style.transform = `scale(${(1.02 + 0.04 * u + rms * 0.015).toFixed(4)})`;
+
+    const d7 = s7e - s6e;
+    // Group 1: you're a NERD !? (0.00..0.33)
+    const g1Vis = u < 0.35;
+    el('s7-g1').style.opacity = g1Vis ? (u > 0.29 ? 1 - norm(u, 0.29, 0.34) : 1).toFixed(3) : '0';
+    el('s7-g1').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s7-w0'), t, s6e + 0.04, -5);
+    setWordPop(el('s7-exclaim'), t, s6e + d7 * 0.12, 8);
+    setWordPop(el('s7-w1'), t, s6e + d7 * 0.14, -2);
+    setWordPop(el('s7-w2'), t, s6e + d7 * 0.18, 2);
+
+    // Group 2: but I can't (0.34..0.67)
+    const g2Vis = u >= 0.34 && u < 0.69;
+    el('s7-g2').style.opacity = g2Vis ? (u > 0.63 ? 1 - norm(u, 0.63, 0.68) : 1).toFixed(3) : '0';
+    el('s7-g2').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s7-w3'), t, s6e + d7 * 0.34, -4);
+    setWordPop(el('s7-w4'), t, s6e + d7 * 0.48, 4);
+    setWordPop(el('s7-w5'), t, s6e + d7 * 0.56, -3);
+
+    // Group 3: def- / eat (0.68..1.0)
+    const g3Vis = u >= 0.68;
+    el('s7-g3').style.opacity = g3Vis ? '1' : '0';
+    el('s7-g3').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s7-w6'), t, s6e + d7 * 0.68, -4);
+    setWordPop(el('s7-w7'), t, s6e + d7 * 0.78, 3);
+  }
+
+  /* ---------- SCENE 8A: TEAL/RED CARNIVAL SUNBURST (s7e .. s8ae) ---------- */
+  if (t >= whip78Start && t < s8ae + 0.04) {
+    const u = norm(t, s7e, s8ae);
+    const inWhip = norm(t, whip78Start, s7e + 0.04);
+    const ty = 1350 * (1 - easeOutCubic(inWhip));
+    const blurY = inWhip < 1 ? Math.sin(inWhip * Math.PI) * 28 : 0;
+    if (blurY > 0.5) el('mb-y-val').setAttribute('stdDeviation', `0 ${blurY.toFixed(1)}`);
+
+    showScene('s8a', true, `translateY(${ty.toFixed(1)}px)`, 1, blurY > 0.5 ? 'url(#mb-y)' : 'none', 26);
+    el('s8a-spin').style.transform = `rotate(${(u * 26).toFixed(2)}deg)`;
+    el('s8a-card').style.transform = `rotate(${lerp(-2.2, 1.5, u).toFixed(2)}deg) scale(${(1 + 0.035 * u).toFixed(4)})`;
+
+    // Rack focus: blurred on "cuz I CHOOSE", SHARP on "YOU", blurred on "FIRST", sharp/blurred on "BABY"
+    let b8a = 9;
+    if (u >= 0.24 && u < 0.42) b8a = lerp(9, 0, norm(u, 0.24, 0.30));
+    else if (u >= 0.42 && u < 0.50) b8a = lerp(0, 9.5, norm(u, 0.42, 0.48));
+    else if (u >= 0.88) b8a = lerp(9.5, 0, norm(u, 0.88, 0.96));
+    el('s8a-bg').style.filter = `blur(${b8a.toFixed(2)}px)`;
+
+    const d8a = s8ae - s7e;
+    // cuz I CHOOSE (0..0.28)
+    const g1Op = u < 0.30 ? (u > 0.24 ? 1 - norm(u, 0.24, 0.29) : 1) : 0;
+    el('s8a-g1').style.opacity = g1Op.toFixed(3);
+    el('s8a-g1').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s8a-w0'), t, s7e + 0.02, -4);
+    setWordPop(el('s8a-w1'), t, s7e + d8a * 0.08, 2);
+    setWordPop(el('s8a-w2'), t, s7e + d8a * 0.14, -2);
+
+    // YOU (0.25..0.44)
+    const w3 = el('s8a-w3');
+    setCenteredPop(w3, t, s7e + d8a * 0.25, 0);
+    if (u > 0.40) w3.style.opacity = (parseFloat(w3.style.opacity) * (1 - norm(u, 0.40, 0.45))).toFixed(3);
+
+    // FIRST (0.45..0.72)
+    const w4 = el('s8a-w4');
+    setCenteredPop(w4, t, s7e + d8a * 0.45, 3);
+    if (u > 0.69) w4.style.opacity = (parseFloat(w4.style.opacity) * (1 - norm(u, 0.69, 0.74))).toFixed(3);
+
+    // Diagonal Gold BABY Ribbon Sash (0.72..1.0)
+    const sash = el('s8a-sash');
+    const sashU = norm(u, 0.72, 0.84);
+    sash.style.opacity = u >= 0.72 ? clamp(sashU * 3, 0, 1).toFixed(3) : '0';
+    sash.style.transform = `rotate(-14deg) scaleX(${lerp(0.2, 1.0, easeOutBack(sashU, 1.2)).toFixed(3)})`;
+  }
+
+  /* ---------- SCENE 8B: GOLD/CRIMSON SUNBURST (s8ae .. s8be) ---------- */
+  const whip89Start = s8be - 0.15;
+  if (t >= s8ae && t < s8be + 0.06) {
+    const u = norm(t, s8ae, s8be);
+    const outWhip = norm(t, whip89Start, s8be + 0.04);
+    const ty = -1350 * easeInCubic(outWhip);
+    const blurY = outWhip > 0 ? Math.sin(outWhip * Math.PI) * 30 : 0;
+    if (blurY > 0.5) el('mb-y-val').setAttribute('stdDeviation', `0 ${blurY.toFixed(1)}`);
+
+    showScene('s8b', true, `translateY(${ty.toFixed(1)}px)`, 1, blurY > 0.5 ? 'url(#mb-y)' : 'none', 28);
+    el('s8b-spin').style.transform = `rotate(${(-u * 24).toFixed(2)}deg)`;
+    el('s8b-card').style.transform = `rotate(${lerp(-1.5, 1.2, u).toFixed(2)}deg) scale(${(1 + 0.03 * u).toFixed(4)})`;
+
+    // Rack focus: blurred on "gonna LOVE", SHARP on "YOU", blurred on "BACK !? BABY", crisp pop at end
+    let b8b = 9;
+    if (u >= 0.28 && u < 0.46) b8b = lerp(9, 0, norm(u, 0.28, 0.34));
+    else if (u >= 0.46 && u < 0.54) b8b = lerp(0, 8.5, norm(u, 0.46, 0.52));
+    else if (u >= 0.85) b8b = lerp(8.5, 0, norm(u, 0.85, 0.94));
+    el('s8b-bg').style.filter = `blur(${b8b.toFixed(2)}px)`;
+
+    const d8b = s8be - s8ae;
+    // gonna LOVE (0..0.34)
+    const g1Op = u < 0.36 ? (u > 0.30 ? 1 - norm(u, 0.30, 0.35) : 1) : 0;
+    el('s8b-g1').style.opacity = g1Op.toFixed(3);
+    el('s8b-g1').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s8b-w0'), t, s8ae + 0.02, -5);
+    setWordPop(el('s8b-w1'), t, s8ae + d8b * 0.14, 3);
+
+    // YOU (0.28..0.48)
+    const w2 = el('s8b-w2');
+    setCenteredPop(w2, t, s8ae + d8b * 0.28, 0);
+    if (u > 0.44) w2.style.opacity = (parseFloat(w2.style.opacity) * (1 - norm(u, 0.44, 0.49))).toFixed(3);
+
+    // BACK !? / BABY (0.48..1.0)
+    el('s8b-g2').style.opacity = u >= 0.48 ? '1' : '0';
+    el('s8b-g2').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s8b-w3'), t, s8ae + d8b * 0.48, -3);
+    setWordPop(el('s8b-exclaim'), t, s8ae + d8b * 0.56, 8);
+    setWordPop(el('s8b-w4'), t, s8ae + d8b * 0.68, 2);
+  }
+
+  /* ---------- SCENE 9: DREAMCORE SKY POLAROID (s8be .. s9e) ---------- */
+  if (t >= whip89Start && t < s9e + 0.06) {
+    const u = norm(t, s8be, s9e);
+    const inWhip = norm(t, whip89Start, s8be + 0.04);
+    const ty = 1350 * (1 - easeOutCubic(inWhip));
+    const blurY = inWhip < 1 ? Math.sin(inWhip * Math.PI) * 30 : 0;
+    if (blurY > 0.5) el('mb-y-val').setAttribute('stdDeviation', `0 ${blurY.toFixed(1)}`);
+
+    const outZoom = t > s9e - 0.10 ? lerp(1, 1.14, norm(t, s9e - 0.10, s9e + 0.04)) : 1;
+    const outOp = t > s9e - 0.08 ? 1 - norm(t, s9e - 0.08, s9e + 0.04) : 1;
+    showScene('s9', true, `translateY(${ty.toFixed(1)}px) scale(${outZoom.toFixed(4)})`, outOp, blurY > 0.5 ? 'url(#mb-y)' : 'none', 30);
+
+    // Gentle sway on Polaroid & daisies
+    const pRot = lerp(-5.5, -3.2, easeOutCubic(u));
+    el('s9-polaroid').style.transform = `rotate(${pRot.toFixed(2)}deg) scale(${(1 + 0.03 * u).toFixed(4)})`;
+    ['d9-0','d9-1','d9-2'].forEach((id, i) => {
+      const sway = Math.sin(t * 2.6 + i * 1.9) * 8;
+      el(id).style.transform = `rotate(${sway.toFixed(1)}deg)`;
+    });
+
+    // Rack focus: blurred during "asal-kan / bisa jaga", snaps RAZOR SHARP for "HATI + heart"!
+    const b9 = u < 0.62 ? 9.5 : lerp(9.5, 0, norm(u, 0.62, 0.72));
+    el('s9-bg').style.filter = `blur(${b9.toFixed(2)}px)`;
+
+    const d9 = s9e - s8be;
+    // asal-kan (0..0.32)
+    el('s9-g1').style.opacity = u < 0.34 ? (u > 0.28 ? 1 - norm(u, 0.28, 0.33) : 1).toFixed(3) : '0';
+    el('s9-g1').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s9-w0'), t, s8be + 0.02, -4);
+    setWordPop(el('s9-w1'), t, s8be + d9 * 0.14, 3);
+
+    // bisa !? jaga (0.33..0.68)
+    el('s9-g2').style.opacity = (u >= 0.33 && u < 0.70) ? (u > 0.64 ? 1 - norm(u, 0.64, 0.69) : 1).toFixed(3) : '0';
+    el('s9-g2').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s9-w2'), t, s8be + d9 * 0.33, -3);
+    setWordPop(el('s9-exclaim'), t, s8be + d9 * 0.40, 8);
+    setWordPop(el('s9-w3'), t, s8be + d9 * 0.50, 2);
+
+    // HATI + pixel heart above Polaroid (0.68..1.0)
+    el('s9-g3').style.opacity = u >= 0.68 ? '1' : '0';
+    el('s9-g3').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s9-w4'), t, s8be + d9 * 0.68, -4);
+    setWordPop(el('s9-pxheart'), t, s8be + d9 * 0.74, 6);
+  }
+
+  /* ---------- SCENE 10: VINTAGE BEIGE CRT IN WILDFLOWER FIELD + SEAMLESS LOOP (s9e .. dur) ---------- */
+  const loopWhipStart = dur - 0.42;
+  if (t >= s9e - 0.06) {
+    const u = norm(t, s9e, dur);
+    const enterU = norm(t, s9e - 0.04, s9e + 0.12);
+    const loopU = norm(t, loopWhipStart, dur);
+    const tx10 = -1080 * easeInOutCubic(loopU);
+    const blurLoop = loopU > 0 ? Math.sin(loopU * Math.PI) * 32 : 0;
+    if (blurLoop > 0.5) el('mb-x-val').setAttribute('stdDeviation', `${blurLoop.toFixed(1)} 0`);
+
+    showScene('s10', true, `translateX(${tx10.toFixed(1)}px)`, clamp(enterU * 2.5, 0, 1), blurLoop > 0.5 ? 'url(#mb-x)' : 'none', 32);
+
+    // Seamless loop clone of Scene 1 whips in from right -> lands pixel-exact on t=0.00s!
+    if (loopU > 0) {
+      const txLoop = 1080 * (1 - easeInOutCubic(loopU));
+      showScene('s1-loop', true, `translateX(${txLoop.toFixed(1)}px)`, 1, blurLoop > 0.5 ? 'url(#mb-x)' : 'none', 34);
+    }
+
+    // Gentle breeze sway on foreground flowers
+    for (let i = 0; i < 9; i++) {
+      const ff = el(`ff10-${i}`);
+      if (ff) ff.style.transform = `rotate(${(Math.sin(t * 2.4 + i) * 6).toFixed(1)}deg)`;
+    }
+
+    // Rack focus: blurred during "ni xian SHUO ai WO" (0..0.28), then RAZOR SHARP for bezel lyrics & clean hero!
+    const b10 = u < 0.25 ? 10.5 : lerp(10.5, 0, norm(u, 0.25, 0.31));
+    el('s10-bg').style.filter = `blur(${b10.toFixed(2)}px)`;
+    el('s10-bg').style.transform = `scale(${(1 + 0.025 * easeOutCubic(u)).toFixed(4)})`;
+
+    const d10 = dur - s9e;
+    // Intro over blurred CRT: ni xian / SHUO / ai WO (0.00..0.29)
+    el('s10-g1').style.opacity = u < 0.31 ? (u > 0.26 ? 1 - norm(u, 0.26, 0.30) : 1).toFixed(3) : '0';
+    el('s10-g1').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s10-i0'), t, s9e + 0.01, -3);
+    setWordPop(el('s10-i1'), t, s9e + d10 * 0.04, 2);
+    setWordPop(el('s10-i2'), t, s9e + d10 * 0.08, -2);
+    setWordPop(el('s10-pink-flower'), t, s9e + d10 * 0.10, 12);
+    setWordPop(el('s10-i3'), t, s9e + d10 * 0.14, -2);
+    setWordPop(el('s10-i4'), t, s9e + d10 * 0.17, 3);
+
+    // Top Bezel (sharp hero): wo + ken ding (0.30..0.52)
+    el('s10-top-row').style.opacity = (u >= 0.30 && u < 0.54) ? (u > 0.48 ? 1 - norm(u, 0.48, 0.53) : 1).toFixed(3) : '0';
+    el('s10-top-row').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s10-t0'), t, s9e + d10 * 0.30, -4);
+    setWordPop(el('s10-t1'), t, s9e + d10 * 0.36, 1);
+
+    // Bottom Bezel 1 (sharp hero): yong + yuan (0.46..0.67)
+    el('s10-bot1-row').style.opacity = (u >= 0.46 && u < 0.69) ? (u > 0.64 ? 1 - norm(u, 0.64, 0.68) : 1).toFixed(3) : '0';
+    el('s10-bot1-row').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s10-b0'), t, s9e + d10 * 0.46, -2);
+    setWordPop(el('s10-b1'), t, s9e + d10 * 0.55, 2);
+
+    // Bottom Bezel 2 (sharp hero): ai + NI (0.67..0.82)
+    el('s10-bot2-row').style.opacity = (u >= 0.67 && u < 0.84) ? (u > 0.79 ? 1 - norm(u, 0.79, 0.83) : 1).toFixed(3) : '0';
+    el('s10-bot2-row').style.transform = 'translate(-50%, -50%)';
+    setWordPop(el('s10-b2'), t, s9e + d10 * 0.67, -3);
+    setWordPop(el('s10-b3'), t, s9e + d10 * 0.72, 3);
+  }
+};
+
+/* ==================== BOOTSTRAP & READY SIGNAL ==================== */
+async function boot() {
+  populateStaticProps();
+  await document.fonts.ready;
+  const imgs = Array.from(document.querySelectorAll('img')).filter(im => im.src);
+  await Promise.all(imgs.map(im => im.decode().catch(() => {})));
+  window.seek(0);
+  window.__READY__ = true;
+}
+boot();
+</script>
+</body>
+</html>
