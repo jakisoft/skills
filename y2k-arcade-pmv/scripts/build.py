@@ -332,13 +332,15 @@ def synthesize_pop_sfx(out_wav: Path, duration: float, scene_times: dict, sfx_cf
     s8b = scene_times['s8b_end']
     s9 = scene_times['s9_end']
 
-    # Whip-pan transition whooshes
+    # Whip-pan transition whooshes (synced to all 8 directional whip-pans!)
     add_whoosh(s2 - 0.06, length=0.28, pan=0.35, bright=1.25)        # S2 -> S3 whip right
     add_whoosh(s4 - 0.05, length=0.26, pan=0.00, bright=1.30)        # S4 -> S5 vertical whip up
     add_whoosh(s6 - 0.06, length=0.28, pan=0.35, bright=1.25)        # S6 -> S7 whip right into Arcade
-    add_whoosh(s7 - 0.05, length=0.28, pan=-0.15, bright=1.15)       # S7 -> S8A whip into Sunburst
-    add_whoosh(s8b - 0.05, length=0.28, pan=0.00, bright=1.20)       # S8B -> S9 whip into Aero Sky
-    add_whoosh(duration - 0.21, length=0.34, pan=0.40, bright=1.30)  # S10 -> S1 seamless loop whip
+    add_whoosh(s7 - 0.05, length=0.28, pan=-0.15, bright=1.15)       # S7 -> S8A vertical whip up
+    add_whoosh(s8a - 0.06, length=0.28, pan=0.35, bright=1.22)       # S8A -> S8B whip right
+    add_whoosh(s8b - 0.06, length=0.28, pan=0.00, bright=1.20)       # S8B -> S9 vertical whip down
+    add_whoosh(s9 - 0.06, length=0.28, pan=0.00, bright=1.18)        # S9 -> S10 vertical whip down
+    add_whoosh(duration - 0.23, length=0.36, pan=0.40, bright=1.30)  # S10 -> S1 seamless loop whip
 
     # Tactile pops, clicks & arcade blips
     add_pop(s1 - 0.02, 540, 1180, 0.045, pop_gain * 0.9, 0.0)                           # Win95 window snap

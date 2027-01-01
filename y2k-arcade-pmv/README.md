@@ -8,9 +8,9 @@ Skill untuk menghasilkan video **Photo Music Video (PMV) 4:5 (1080×1350 HD / 2K
 
 ![Preview 10 Scene y2k-arcade-pmv](./examples/preview-sheet.jpg)
 
-### Video Demo (Compressed 544×680 @ 30fps, Seamless Loop + PopSFX)
+### Video Demo (Compressed 544×680 @ 60fps, ~1.2 MB, Seamless Loop + PopSFX)
 
-> Klik untuk memutar / mengunduh contoh video hasil render terkompresi: **[`examples/demo-preview.mp4`](./examples/demo-preview.mp4)**
+> Klik untuk memutar / mengunduh contoh video hasil render terkompresi 60fps: **[`examples/demo-preview.mp4`](./examples/demo-preview.mp4)**
 
 ---
 
